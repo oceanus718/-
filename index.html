@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>背得快 · 美学原理</title>
+<style>
+:root{
+  --bg:#faf7f0; --card:#fffdf8; --ink:#26221c; --muted:#7a7264; --line:#e7dfd0;
+  --red:#b03a2e; --red-soft:#f7e8e4; --green:#3d7a4e; --green-soft:#e6f0e6;
+  --amber:#9a6b1f; --amber-soft:#f5ecd7; --radius:14px;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+  --sans:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
+  padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 24px}
+h1,h2,h3{font-family:var(--serif);margin:0;font-weight:700}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:15px}
+input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+.view{display:none}.view.on{display:block}
+.hero{padding:10px 2px 4px}
+.hero .kicker{color:var(--red);font-size:13px;letter-spacing:.35em;margin-bottom:6px}
+.hero h1{font-size:34px;letter-spacing:.06em}
+.hero p{color:var(--muted);margin:6px 0 0;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px}
+.card h2{font-size:19px;margin-bottom:8px}
+.card h2 .sub{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+.plan-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 4px;border-top:1px dashed var(--line);min-height:52px}
+.plan-item:first-of-type{border-top:none}
+.plan-item .dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none}
+.plan-item .txt{flex:1}.plan-item .txt b{display:block;font-size:15px}
+.plan-item .txt span{font-size:13px;color:var(--muted)}
+.plan-item .go{color:var(--red);font-size:14px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 8px;text-align:center}
+.stat .num{font-family:var(--serif);font-size:28px;line-height:1.2}
+.stat .num em{font-style:normal;color:var(--red)}
+.stat .lab{font-size:13px;color:var(--muted)}
+.upload-cta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--ink);color:#f5efe2;
+  border-radius:var(--radius);padding:16px;margin-top:14px;min-height:64px}
+.upload-cta b{font-size:16px;display:block}
+.upload-cta span{font-size:13px;opacity:.75;display:block}
+.upload-cta .up-ic{flex:none;width:40px;height:40px;border:1px solid rgba(245,239,226,.4);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:19px}
+.ch-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 2px;border-top:1px solid var(--line);min-height:56px}
+.ch-row:first-of-type{border-top:none}
+.ch-no{font-family:var(--serif);color:var(--red);width:54px;flex:none;font-size:15px;white-space:nowrap}
+.ch-main{flex:1;min-width:0}
+.ch-main b{font-size:16px;display:block}
+.bar{height:5px;background:#eee5d3;border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:3px;transition:width .3s}
+.ch-meta{flex:none;text-align:right;font-size:13px;color:var(--muted)}
+.ch-meta b{color:var(--ink);font-size:15px}
+.sec-title{font-family:var(--serif);font-size:21px;margin:20px 2px 4px}
+.sec-sub{color:var(--muted);font-size:14px;margin:0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;min-height:40px;font-size:14px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--red);color:#fff;
+  border-radius:10px;padding:12px 22px;min-height:48px;font-size:16px;font-weight:600}
+.btn:active{opacity:.85}
+.btn.ghost{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn.plain{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45}
+.btn-row{display:flex;gap:10px;margin-top:14px}
+.btn-row .btn{flex:1}
+.q-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--red-soft);color:var(--red)}
+.tag.gray{background:#efe9db;color:var(--muted)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+.q-prog{margin-left:auto;font-size:13px;color:var(--muted)}
+.fav-btn{margin-left:2px;font-size:22px;line-height:1;color:#cbbfa5;padding:8px;min-width:40px;min-height:40px}
+.fav-btn.on{color:var(--red)}
+.q-text{font-family:var(--serif);font-size:20px;line-height:1.75;margin:14px 0 4px;word-break:break-word}
+.q-kp{font-size:13px;color:var(--muted)}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;
+  padding:14px 16px;margin-top:10px;min-height:52px;font-size:16px;line-height:1.55}
+.opt .letter{display:inline-block;width:24px;color:var(--muted);font-family:var(--serif)}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt:disabled{color:var(--ink);opacity:1}
+.fill-input,.subj-input{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;
+  padding:14px 16px;margin-top:14px;outline:none}
+.fill-input:focus,.subj-input:focus{border-color:var(--red)}
+.subj-input{min-height:96px;resize:vertical;line-height:1.6}
+.feedback{border-radius:12px;padding:14px 16px;margin-top:16px;font-size:15px;line-height:1.7}
+.feedback.ok{background:var(--green-soft);border:1px solid #c4dcc4}
+.feedback.no{background:var(--red-soft);border:1px solid #ecc9c2}
+.feedback .verdict{font-weight:700;font-size:16px}
+.feedback.ok .verdict{color:var(--green)} .feedback.no .verdict{color:var(--red)}
+.feedback .ans{margin-top:6px}.feedback .ans b{font-family:var(--serif)}
+.feedback .exp{color:#57503f;margin-top:6px;font-size:14px}
+.empty{text-align:center;color:var(--muted);padding:36px 16px;font-size:15px}
+.empty .big{font-family:var(--serif);font-size:20px;color:var(--ink);margin-bottom:6px}
+.list-item{border-top:1px solid var(--line);padding:14px 2px}
+.list-item:first-of-type{border-top:none}
+.list-item .q{font-size:15px;line-height:1.65}
+.list-item .meta{font-size:13px;color:var(--muted);margin-top:4px}
+.list-item .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;min-height:38px;font-size:14px}
+.mini-btn.red{color:var(--red);border-color:#e3b8b1}
+.mini-btn.done{background:var(--green-soft);border-color:#c4dcc4;color:var(--green)}
+.kp-row{display:flex;align-items:flex-start;gap:10px;border-top:1px solid var(--line);padding:13px 2px}
+.kp-row:first-of-type{border-top:none}
+.kp-main{flex:1;min-width:0}
+.kp-main b{font-size:16px}
+.kp-main p{margin:2px 0 0;font-size:14px;color:var(--muted);line-height:1.55}
+.check-btn{flex:none;border:1px solid var(--red);color:var(--red);border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;background:#fff}
+.check-btn.done{background:var(--red);color:#fff}
+.flash{perspective:1200px;margin-top:16px}
+.flash-inner{position:relative;min-height:300px;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.flash-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.flash-back{transform:rotateY(180deg)}
+.flash-face .ch-lab{font-size:13px;color:var(--red);letter-spacing:.2em}
+.flash-face .term{font-family:var(--serif);font-size:30px;line-height:1.45;margin:12px 0}
+.flash-face .def{font-size:18px;line-height:1.8;font-family:var(--serif)}
+.flash-face .hint{font-size:13px;color:var(--muted);margin-top:16px}
+.menu-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px 2px;border-top:1px solid var(--line);min-height:58px}
+.menu-row:first-of-type{border-top:none}
+.menu-row .ic{width:38px;height:38px;flex:none;border-radius:10px;background:var(--red-soft);color:var(--red);
+  display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:17px}
+.menu-row .txt{flex:1}.menu-row .txt b{display:block;font-size:16px}
+.menu-row .txt span{font-size:13px;color:var(--muted)}
+.menu-row .arrow{color:var(--muted)}
+.back-btn{color:var(--red);font-size:15px;padding:10px 4px;min-height:44px}
+.search-input{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px;outline:none;margin-top:12px}
+.search-input:focus{border-color:var(--red)}
+.score-big{font-family:var(--serif);font-size:52px;text-align:center;line-height:1.2}
+.score-big em{font-style:normal;color:var(--red)}
+.note{font-size:13px;color:var(--muted);line-height:1.65}
+.toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(16px);background:var(--ink);color:#f5efe2;padding:11px 20px;border-radius:999px;
+  font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fffdf8;
+  border-top:1px solid var(--line);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.tabbar-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;min-height:58px;
+  color:var(--muted);font-size:12px;position:relative}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--red)}
+.tab .badge{position:absolute;top:4px;right:calc(50% - 20px);background:var(--red);color:#fff;font-size:10px;
+  min-width:17px;height:17px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+@media(min-width:640px){.hero h1{font-size:40px}.q-text{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="view on" id="view-home"></section>
+  <section class="view" id="view-practice"></section>
+  <section class="view" id="view-test"></section>
+  <section class="view" id="view-wrong"></section>
+  <section class="view" id="view-scene"></section>
+  <section class="view" id="view-mine"></section>
+</div>
+<nav class="tabbar"><div class="tabbar-in" id="tabbar"></div></nav>
+<div class="toast" id="toast"></div>
+<input type="file" id="file-input" accept=".txt,.md,.docx" style="display:none">
+<script>
+"use strict";
+/* ============ 章节与知识点（按《美学原理》文档） ============ */
+var CHAPTERS=[
+ {ch:0,no:"",name:"绪论"},
+ {ch:1,no:"第一章",name:"审美的本质"},
+ {ch:2,no:"第二章",name:"审美活动经验"},
+ {ch:3,no:"第三章",name:"形式美"},
+ {ch:4,no:"第四章",name:"技术美"},
+ {ch:5,no:"第五章",name:"社会美"},
+ {ch:6,no:"第六章",name:"自然美"},
+ {ch:7,no:"第七章",name:"艺术美"},
+ {ch:8,no:"第八章",name:"优美与崇高"},
+ {ch:9,no:"第九章",name:"悲剧与喜剧"},
+ {ch:10,no:"第十章",name:"丑"}
+];
+function chName(ch){for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].ch===ch)return CHAPTERS[i].no?CHAPTERS[i].no+" · "+CHAPTERS[i].name:CHAPTERS[i].name;return "自动生成题库";}
+function chTitle(c){return c.no?c.no+" "+c.name:c.name;}
+var KP={
+0:[["美学定义","在现代化进程中从哲学分化出来的人文学科"],
+["鲍姆嘉通与《埃斯特惕卡》","1750年，首次使用“Aesthetica”"],
+["审美无利害","夏夫茨伯里，独立于实用"],
+["诗性智慧","维科《新科学》"],
+["康德三大批判","《纯粹理性批判》《实践理性批判》《判断力批判》"]],
+1:[["美与美本身","“美的”是现象，“美本身”是共同本质"],
+["柏拉图理念论","美本身是理式，分有"],
+["黑格尔“美是理念的感性显现”","美是理念的感性显现"],
+["儒家三美","文质彬彬、尽善尽美、中和之美"],
+["马克思“美的规律”","自由劳动"],
+["真善美三家观点","康德无关、布瓦洛不分、狄德罗既联系又有区别"]],
+2:[["审美经验定义","心理和精神的整体属性"],
+["濠梁之辩","理智VS审美移情"],
+["感官的人化","概括性、联系性、创造性"],
+["审美积淀三种方式","生产积淀最根本"],
+["心理距离与移情","布洛、立普斯"],
+["完形心理","格式塔，整体先于部分"]],
+3:[["形式与内容","内容是内在要素的总和，形式是内容诸要素的结构方式和表现形态"],
+["五要素","色形声质味"],
+["对称与均衡","对称最重稳定性"],
+["调和与对比","调和是不同而接近，对比是较大差异或相反"],
+["多样与统一","最高准则"]],
+4:[["技术美独立","工业时代"],
+["功能美","合目的性的形式"],
+["设计三个方面综合","产品自身属性、消费者本身各种属性、产品与其环境关系属性的综合"],
+["产品功能三方面","实用、认知、审美"]],
+5:[["社会美定义与范围","实践活动的美、成果的美、人的美"],
+["社会美特征","最直接的物质存在形式、直接体现人的自由自觉特性、具有较为直接的功利性、形式感从属于其直接的美的内容"],
+["人物美","人体美、人格美"],
+["日常生活与节日","节日是日常生活的片断与升华"]],
+6:[["自然美分类","外在事物之美、内在本性之美"],
+["自然美基本特性4条","必考"],
+["四种欣赏模式","如画、比德、宇宙、天成"],
+["天然美三类","自然界的天然美、人生社会的天然美、艺术品的天然美"]],
+7:[["美的艺术与艺术独立","“美的艺术”从本质上奠定了艺术独立的基础"],
+["艺术美再现","社会美与自然美的完美再现"],
+["审美理想","形象塑造分肯定性与否定性"],
+["艺术的终结","黑格尔转向哲学、丹托叙事终结"],
+["人生艺术化","装饰、劳作技艺化"]],
+8:[["优美本质","感性形式的和谐"],
+["崇高概念与本质","矛盾对立、由痛感到快感"],
+["老人与海案例","“一个人可以被毁灭，但不能被打败。”"],
+["朗基努斯《论崇高》","朗基努斯《论崇高》"]],
+9:[["悲剧四要素","俄狄浦斯王"],
+["悲剧本质","不应有却又不可避免的不幸，激起悲伤、怜悯与恐惧"],
+["喜剧概念","鲁迅"],
+["钦差大臣四要素","喜剧主角、喜剧事件、喜剧矛盾、喜剧效果"],
+["喜剧本质","喜剧的核心在于“揭示矛盾”"]],
+10:[["丑的界定与分类","自然、社会、艺术形态"],
+["丑的审美特征","不完整、无规律、不和谐"],
+["丑的审美价值","社会形态的丑是应该加以批判的对象"],
+["怪/酷/荒诞/恐怖","丑的审美范畴"]]
+};
+/* ============ 内置题库（112道，逐字按文档） ============ */
+var QUESTIONS=[
+{"id":1,"ch":0,"t":"fill","kp":"美学定义","q":"美学是一门在现代化进程中从____分化出来的人文学科。","a":"哲学","e":"美学是一门在现代化进程中从哲学分化出来的人文学科。"},
+{"id":2,"ch":0,"t":"fill","kp":"鲍姆嘉通","q":"鲍姆嘉通于____年出版《埃斯特惕卡》，首次使用“Aesthetica”这一术语。","a":"1750","e":"鲍姆嘉通（美学之父）1750年出版《埃斯特惕卡》首次使用“Aesthetica”这一术语。"},
+{"id":3,"ch":0,"t":"fill","kp":"审美无利害","q":"夏夫茨伯里提出“____”，认为审美独立于实用。","a":"审美无利害","e":"夏夫茨伯里：“审美无利害”，独立于实用。"},
+{"id":4,"ch":0,"t":"fill","kp":"诗性智慧","q":"维科在《新科学》中提出“____”。","a":"诗性智慧","e":"维科：《新科学》，“诗性智慧”。"},
+{"id":5,"ch":0,"t":"fill","kp":"美的艺术","q":"法国夏尔·巴图神父提出“____”。","a":"美的艺术","e":"法国夏尔·巴图神父：《归结为单一原理的美的艺术》，“美的艺术”。"},
+{"id":6,"ch":0,"t":"mcq","kp":"美学之父","q":"下列哪位被称为“美学之父”？","o":["康德","鲍姆嘉通","休谟","狄德罗"],"a":"鲍姆嘉通","e":"鲍姆嘉通（美学之父）1750年出版《埃斯特惕卡》。"},
+{"id":7,"ch":0,"t":"mcq","kp":"论趣味的标准","q":"休谟的著作《论趣味的标准》中讨论的核心概念是？","o":["诗性智慧","趣味","美的艺术","感性认识"],"a":"趣味","e":"休谟：《论趣味的标准》，“趣味”。"},
+{"id":8,"ch":0,"t":"mcq","kp":"康德三大批判","q":"康德三大批判不包括哪一部？","o":["《纯粹理性批判》","《实践理性批判》","《判断力批判》","《埃斯特惕卡》"],"a":"《埃斯特惕卡》","e":"康德三大批判：《纯粹理性批判》《实践理性批判》《判断力批判》；《埃斯特惕卡》是鲍姆嘉通的著作。"},
+{"id":9,"ch":0,"t":"subj","kp":"美学原理定义","q":"请写出美学原理（美学概论）的学科定义（关键词即可）。","a":"美学原理是一门以哲学、心理学、社会学等为理论资源，研究和理解人类审美意识发生，审美活动的本质、特征、种类、范畴与功能等一般问题的人文学科。","e":"按文档定义，关键词是哲学、心理学、社会学为理论资源，研究审美意识发生与审美活动的一般问题。"},
+{"id":10,"ch":1,"t":"fill","kp":"大希庇阿斯篇","q":"柏拉图在《____》中借希庇阿斯和苏格拉底之口讨论了美的问题。","a":"大希庇阿斯篇","e":"柏拉图在《大希庇阿斯篇》中借希庇阿斯和苏格拉底之口讨论了审美是美的问题。"},
+{"id":11,"ch":1,"t":"fill","kp":"数的和谐","q":"毕达哥拉斯学派认为美是____的、有规律的数的数字排列。","a":"和谐","e":"毕达哥拉斯学派（数的和谐）：美是和谐的、有规律的数的数字排列。"},
+{"id":12,"ch":1,"t":"fill","kp":"理式","q":"柏拉图认为“美本身”是____，是客观存在的。","a":"理式（理念）","e":"柏拉图认为“美本身”是理式（理念），是客观存在的。"},
+{"id":13,"ch":1,"t":"fill","kp":"分有","q":"现实世界中各种各样美的事物之所以美，只是因为它们“____”了美的理念。","a":"分有","e":"现实世界中各种各样美的事物之所以美，只是因为它们“分有”了美的理念。"},
+{"id":14,"ch":1,"t":"fill","kp":"美是理念的感性显现","q":"黑格尔认为“美是____的感性显现”。","a":"理念","e":"黑格尔：美是理念的感性显现。"},
+{"id":15,"ch":1,"t":"fill","kp":"美就是有用的","q":"苏格拉底认为“美就是____的”。","a":"有用","e":"苏格拉底（美就是有用的）：东西美不美不在于它合不合规律，而在于它合不合目的。"},
+{"id":16,"ch":1,"t":"fill","kp":"美在观赏者心里","q":"休谟认为“美只存在于____的心里”。","a":"观赏者","e":"休谟：“美只存在于观赏者的心里”，“美是快感说”。"},
+{"id":17,"ch":1,"t":"fill","kp":"中和之美","q":"儒家审美本质的最高理想是“____”，即“乐而不淫，哀而不伤”。","a":"中和之美","e":"中和之美：最高理想，是情感的节制、行为的适度，是“乐而不淫，哀而不伤”。"},
+{"id":18,"ch":1,"t":"fill","kp":"美的规律出处","q":"马克思“美的规律”思想的出处是《____》。（写全名或简称）","a":"1844年哲学经济学手稿（《巴黎手稿》）","e":"出处：《1844 年哲学经济学手稿》/《巴黎手稿》。"},
+{"id":19,"ch":1,"t":"mcq","kp":"美与美本身","q":"关于“美本身”与“美的事物”，下列说法正确的是？","o":["“美的”是一般的本质","“美本身”是使一切事物或其为美的共同本质","“美本身”属于个体经验","“美的”是下定义"],"a":"“美本身”是使一切事物或其为美的共同本质","e":"“美的”是个别美的现象，属于个体经验；“美本身”是一般的本质，是使一切事物或其为美的共同本质。"},
+{"id":20,"ch":1,"t":"mcq","kp":"洞穴之喻","q":"洞穴之喻说明的是？","o":["现实世界是对理式世界的模仿，艺术世界又是对现实美的模仿","美就是有用的","美是理念的感性显现","美只存在于观赏者的心里"],"a":"现实世界是对理式世界的模仿，艺术世界又是对现实美的模仿","e":"洞穴之喻：现实世界是对理式世界的模仿，艺术世界又是对现实美的模仿。"},
+{"id":21,"ch":1,"t":"mcq","kp":"康德论真善美","q":"康德认为美与真、善的关系是？","o":["美与真、善不分","美和真、善既有联系又有区别","美与真、善无关","只有真才美"],"a":"美与真、善无关","e":"康德：认为美与真、善无关。"},
+{"id":22,"ch":1,"t":"mcq","kp":"布瓦洛论真善美","q":"布瓦洛关于真、善、美关系的观点是？","o":["美与真、善无关","美与真、善不分","美和真、善既有联系又有区别","美以善为前提"],"a":"美与真、善不分","e":"布瓦洛：强调美与真、善有关系，甚至认为美与真、善不分。"},
+{"id":23,"ch":1,"t":"mcq","kp":"狄德罗论真善美","q":"狄德罗关于真、善、美关系的观点是？","o":["美与真、善无关","美与真、善不分","美和真、善既有联系又有区别","只有真才美"],"a":"美和真、善既有联系又有区别","e":"狄德罗：认为美和真、善既有联系又有区别。"},
+{"id":24,"ch":1,"t":"subj","kp":"真善美定义","q":"请分别写出真、善、美的定义（各用文档原话概括）。","a":"真——客观规律。善——功利，包括人的道德行为及许多事物的社会功利性质。美——在实践中真善的形象体现。","e":"真——客观规律；善——功利；美——在实践中真善的形象体现。"},
+{"id":25,"ch":1,"t":"subj","kp":"自由劳动与异化劳动","q":"请写出自由劳动与异化劳动的区别。","a":"自由劳动是劳动的理想形态，符合“美的规律”，并非有限的具体劳动；异化劳动屈从于强制性分工，或终身束缚于单一职业。","e":"按文档，自由劳动是劳动的理想形态，符合“美的规律”；异化劳动屈从于强制性分工，或终身束缚于单一职业。"},
+{"id":26,"ch":2,"t":"fill","kp":"审美经验定义","q":"审美经验指经人类审美活动的累积在主体方面生成和构建起来的一种心理和精神的____，即马克思所讲的“精神上的具体再现”。","a":"整体属性","e":"审美经验指经人类审美活动的累积在主体方面生成和构建起来的一种心理和精神的整体属性。"},
+{"id":27,"ch":2,"t":"fill","kp":"濠梁之辩","q":"濠梁之辩中，庄子与惠子的分歧是认识论的眼光（理智）VS ____的眼光（移情）。","a":"审美","e":"濠梁之辩（庄子与惠子）：认识论的眼光（理智）VS 审美的眼光（移情）。"},
+{"id":28,"ch":2,"t":"fill","kp":"感官的人化","q":"感官的人化体现为三个特性：概括性、____、创造性。","a":"联系性","e":"感官的人化体现为：1.概括性 2.联系性 3.创造性。"},
+{"id":29,"ch":2,"t":"fill","kp":"审美心理结构","q":"审美心理结构又称为“____”，构成审美意识的基础。","a":"内在的人化自然","e":"审美心理结构指人类审美活动的内化成果，又称为内在的人化自然。"},
+{"id":30,"ch":2,"t":"fill","kp":"审美积淀","q":"审美积淀的三种方式中，最根本性的是____。","a":"生产积淀","e":"审美积淀可归纳为三种积淀方式：（生产积淀是最根本性的积淀）。"},
+{"id":31,"ch":2,"t":"fill","kp":"感觉","q":"感觉是对事物各种个别____的感受。","a":"感性属性","e":"感觉是对事物各种个别感性属性（如色彩、声音、形状、硬度等）的感受。"},
+{"id":32,"ch":2,"t":"fill","kp":"知觉","q":"知觉具有____，是把感觉的材料联合为完整对象的整体性感觉。","a":"选择性","e":"知觉——知觉具有选择性；知觉是把感觉的材料联合为完整对象的整体性感觉。"},
+{"id":33,"ch":2,"t":"fill","kp":"情感","q":"情感不是对客观对象本身的反映，而是对____之间某种关系的反映。","a":"对象与主体","e":"情感不是对客观对象本身的反映，而是对对象与主体之间的某种关系的反映。"},
+{"id":34,"ch":2,"t":"fill","kp":"心理距离","q":"“心理距离”由英国学者____提出。","a":"爱德华·布洛","e":"“心理距离”（psychical distance）：由爱德华·布洛（英）提出来。"},
+{"id":35,"ch":2,"t":"fill","kp":"移情","q":"“移情”即“情感移入”或“____”，是情感或感受从自我向对象的投射。","a":"神入","e":"“移情”即“情感移入”或“神入”，是情感或感受从自我向对象的投射。"},
+{"id":36,"ch":2,"t":"fill","kp":"完形心理","q":"完形心理学由____学派提出，发现人的知觉具有整体性，整体常常先于部分。","a":"格式塔","e":"格式塔学派（完形心理学）发现，人的知觉具有整体性，整体常常先于部分。"},
+{"id":37,"ch":2,"t":"mcq","kp":"审美经验的发生","q":"审美经验的发生基于什么？","o":["艺术","实践——劳动母体","巫术","宗教"],"a":"实践——劳动母体","e":"审美经验的发生基于实践—劳动母体的审美活动关系。"},
+{"id":38,"ch":2,"t":"mcq","kp":"审美想象与科学想象","q":"审美想象与科学想象的区别，正确的是？","o":["审美想象以揭示规律为终极目的","科学想象以对象化的人的本质为中心意象","审美想象以对象化的人的本质为中心意象，本质上是自由的、不可重复的","两者没有区别"],"a":"审美想象以对象化的人的本质为中心意象，本质上是自由的、不可重复的","e":"审美想象以对象化的人的本质为中心意象，本质上是自由的、不可重复的；科学想象以揭示规律为终极目的。"},
+{"id":39,"ch":2,"t":"mcq","kp":"距离的二律背反","q":"“距离的二律背反”指的是？","o":["艺术需要距离，但距离又不能太远","移情与距离是一回事","距离越小越好","距离越大越好"],"a":"艺术需要距离，但距离又不能太远","e":"“距离的二律背反”：艺术需要有距离，失去了距离，就与生活混为一谈了。但是，距离又不能太远，太远了读者观众就会觉得不切身，失去了艺术观赏的兴趣。"},
+{"id":40,"ch":2,"t":"mcq","kp":"审美体验特征","q":"审美体验的三个基本特征是？","o":["源初性、亲历性、整体性","概括性、联系性、创造性","情感性、认知性、自由性","选择性、整体性、直觉性"],"a":"源初性、亲历性、整体性","e":"审美体验的基本特征：1.审美体验具有源初性；2.审美体验具有亲历性；3.审美体验是整体性的。"},
+{"id":41,"ch":2,"t":"subj","kp":"审美感受特性","q":"请写出审美感受特性的四个统一。","a":"当前直觉与历史积淀的统一，情感性与认知性的统一，个体愉悦性与社会功利性的统一，个体自由性与普遍必然性的统一。","e":"审美感受的特性恰恰应该是：当前直觉与历史积淀的统一，情感性与认知性的统一，个体愉悦性与社会功利性的统一，个体自由性与普遍必然性的统一。"},
+{"id":42,"ch":2,"t":"subj","kp":"距离与移情辨析","q":"请写出“距离”与“移情”的辨析。","a":"“距离”：去欲去我去遮蔽，以澄明之眼观看对象；“移情”：使物着我之色。两者都取决于主体的态度。","e":"按文档，“距离”去欲去我去遮蔽，以澄明之眼观看对象；“移情”使物着我之色；都取决于主体的态度。"},
+{"id":43,"ch":3,"t":"fill","kp":"内容","q":"内容是指构成事物的____的总和。","a":"内在要素","e":"内容是指构成事物的内在要素的总和。"},
+{"id":44,"ch":3,"t":"fill","kp":"形式","q":"形式是指内容诸要素的____和表现形态。","a":"结构方式","e":"形式是指内容诸要素的结构方式和表现形态。"},
+{"id":45,"ch":3,"t":"fill","kp":"形式美","q":"形式美可以看作相对独立于内容的美的____。","a":"外形式","e":"形式美可以看作相对独立于内容的美的外形式。"},
+{"id":46,"ch":3,"t":"fill","kp":"色","q":"色是由____接受的形式因素。","a":"视觉器官","e":"色是由视觉器官接受的形式因素。"},
+{"id":47,"ch":3,"t":"fill","kp":"对称","q":"对称最主要的特点就是____。","a":"稳定性","e":"对称最主要的特点就是稳定性。"},
+{"id":48,"ch":3,"t":"fill","kp":"均衡","q":"均衡也被称为“____的对称”。","a":"静中有动","e":"均衡也被称为静中有动的对称。"},
+{"id":49,"ch":3,"t":"fill","kp":"调和","q":"调和是两种不同而又____的形式因素并列。","a":"接近","e":"调和是两种不同而又接近的形式因素并列。"},
+{"id":50,"ch":3,"t":"fill","kp":"韵律","q":"韵律也可称为有变化的、有____的节奏。","a":"情感性","e":"韵律也可称为有变化的、有情感性的节奏。"},
+{"id":51,"ch":3,"t":"fill","kp":"多样与统一","q":"多样与统一是形式美的____。","a":"最高准则","e":"多样与统一——形式美的最高准则。"},
+{"id":52,"ch":3,"t":"mcq","kp":"形式美构成要素","q":"下列哪项不是形式美的构成要素？","o":["色","形","声","意"],"a":"意","e":"形式美的构成要素：色、形、声、质、味。"},
+{"id":53,"ch":3,"t":"mcq","kp":"对比","q":"“万绿丛中一点红”是哪个形式美规律的例子？","o":["对称","调和","对比","比例"],"a":"对比","e":"对比：具有较大差异或相反特征的形式因素并列；eg. 万绿丛中一点红。"},
+{"id":54,"ch":3,"t":"mcq","kp":"形式美的变迁","q":"形式美的变迁不包括？","o":["普适性","商品化","时尚","异化"],"a":"异化","e":"形式美的变迁：形式美的普适性、形式美的商品化、形式美与时尚。"},
+{"id":55,"ch":3,"t":"subj","kp":"形式美基本规律","q":"请写出形式美的基本规律（五条）。","a":"对称与均衡、调和与对比、比例与尺度、节奏与韵律、多样与统一（最高准则）。","e":"形式美的基本规律：对称与均衡、调和与对比、比例与尺度、节奏与韵律、多样与统一。"},
+{"id":56,"ch":4,"t":"fill","kp":"技术美独立","q":"技术美作为____所倡导的审美形态，最初成为“工业美学”研究的对象。","a":"工业时代","e":"技术美作为工业时代所倡导的审美形态，最初成为“工业美学”研究的对象。"},
+{"id":57,"ch":4,"t":"fill","kp":"工业美学宪章","q":"工业美学的“宪章”是产品的选材和工艺应符合____原则。","a":"经济","e":"工业美学的“宪章”——产品的选材和工艺应符合经济原则。"},
+{"id":58,"ch":4,"t":"fill","kp":"功能美","q":"技术美也可称为____，就是说这种对象具有合目的性的形式。","a":"功能美","e":"技术美也可称为功能美，就是说这种对象具有合目的性的形式。"},
+{"id":59,"ch":4,"t":"fill","kp":"设计","q":"产品的设计是生产的____环节。","a":"首要","e":"在工业化生产方式中，产品的设计是生产的首要环节。"},
+{"id":60,"ch":4,"t":"mcq","kp":"设计三个方面","q":"设计的三个方面综合不包括？","o":["产品自身属性的综合","消费者本身各种属性的综合","产品与其环境关系属性的综合","产品价格的综合"],"a":"产品价格的综合","e":"设计的三个方面综合：1.产品自身属性的综合；2.消费者本身各种属性的综合；3.产品与其环境关系属性的综合。"},
+{"id":61,"ch":4,"t":"mcq","kp":"产品功能","q":"产品功能不包括？","o":["实用功能","认知功能","审美功能","收藏功能"],"a":"收藏功能","e":"产品功能：（1）实用功能（2）认知功能（3）审美功能。"},
+{"id":62,"ch":4,"t":"mcq","kp":"技术美的三种技术","q":"技术美的三种技术是？","o":["产品技术、生产技术、操作技术","手工技术、机器技术、智能技术","设计技术、制造技术、销售技术","实用技术、认知技术、审美技术"],"a":"产品技术、生产技术、操作技术","e":"技术美的三种类型的技术即产品技术、生产技术和操作技术。"},
+{"id":63,"ch":4,"t":"subj","kp":"产品功能","q":"请写出产品功能的三个方面及其含义。","a":"实用功能：满足人的日常生活实际需要；认知功能：通过产品造型和色彩等形式因素传达产品使用信息，使人知道这是什么、有什么用、怎样用；审美功能：对产品功能目的和意义的显现，给人以爽心悦目的感受。","e":"按文档，产品功能分实用、认知、审美三方面。"},
+{"id":64,"ch":5,"t":"fill","kp":"社会美范围","q":"社会美的范围就是____的范围。","a":"实践活动","e":"实践活动的范围就是社会美的范围。"},
+{"id":65,"ch":5,"t":"fill","kp":"人物美","q":"人物美包括人体美和____。","a":"人格美","e":"人物美：1.人体美 2.人格美。"},
+{"id":66,"ch":5,"t":"fill","kp":"人格美","q":"人格美是指在人的形体、行为之中所体现出的独特的人格魅力以及崇高的____。","a":"精神境界","e":"人格美：是指在人的形体，行为之中所体现出的独特的人格魅力以及崇高的精神境界。（心灵美）"},
+{"id":67,"ch":5,"t":"mcq","kp":"社会美特征","q":"社会美的特征不包括？","o":["最直接的物质存在形式","直接体现人的自由自觉特性","具有直接的功利性","与内容无关的纯形式"],"a":"与内容无关的纯形式","e":"社会美的特征：1.最直接的物质存在形式；2.直接体现人的自由自觉特性；3.具有较为直接的功利性；4.形式感从属于其直接的美的内容。"},
+{"id":68,"ch":5,"t":"mcq","kp":"社会美范围","q":"社会美的范围包括哪三类？","o":["社会实践活动的美、社会实践成果的美、社会实践主体即人的美","自然美、社会美、艺术美","人体美、人格美、心灵美","工作学习、闲暇娱乐、饮食起居"],"a":"社会实践活动的美、社会实践成果的美、社会实践主体即人的美","e":"社会美的范围：社会实践活动的美，社会实践成果的美，以及社会实践主体即人的美。"},
+{"id":69,"ch":5,"t":"mcq","kp":"节日美","q":"节日欢庆的美与日常生活中的美的关系是？","o":["节日欢庆是日常生活的片断与升华","两者完全相同","节日美低于日常美","日常美是节日的升华"],"a":"节日欢庆是日常生活的片断与升华","e":"日常生活体现出的是常态化的生活，而节日欢庆则是这种常态化生活的片断与升华。"},
+{"id":70,"ch":5,"t":"subj","kp":"社会美定义","q":"请写出社会美的定义（用文档原话概括）。","a":"人以实践作为基本的存在方式，人之为人就是以实践的方式不断展开和生成的人，这样的实践活动本身就是符合美的规律的，就是美的。","e":"按文档，社会美的定义源于“人以实践作为基本的存在方式”。"},
+{"id":71,"ch":6,"t":"fill","kp":"自然美分类","q":"自然美分为外在自然事物之美与事物____之美两大类。","a":"内在本性","e":"自然美分为外在自然事物之美与事物内在本性之美两大类。"},
+{"id":72,"ch":6,"t":"fill","kp":"自然美基本特性","q":"自然美的基本特性共____条，是必考内容。","a":"4","e":"自然美的基本特性（必考）共4条。"},
+{"id":73,"ch":6,"t":"fill","kp":"比德","q":"比德模式中，“比”即比拟或象征，“德”则指____或精神品格。","a":"伦理道德","e":"“比德”之“比”即比拟或象征，“德”则指伦理道德或精神品格。"},
+{"id":74,"ch":6,"t":"fill","kp":"比德例子","q":"“温润如玉”、“仁者乐山智者乐水”是____模式的例子。","a":"比德","e":"比德模式 eg.“温润如玉”、“仁者乐山智者乐水”。"},
+{"id":75,"ch":6,"t":"mcq","kp":"自然美基本特性","q":"自然美的基本特性不包括？","o":["对自然事物及其属性的依赖性","内容相对朦胧、宽泛，侧重形式美","形态多变性与变异性","形式的永恒不变性"],"a":"形式的永恒不变性","e":"自然美的基本特性（必考）4条：依赖性/自然性；内容朦胧宽泛、侧重形式美；形态多变性与变异性；处身性与不可传达性。"},
+{"id":76,"ch":6,"t":"mcq","kp":"如画模式","q":"“如画”模式的含义是？","o":["用绘画的标准来感受并评价自然","自然对象是君子人格的比喻","数与道同自然万物的美联系","天道与人道的统一"],"a":"用绘画的标准来感受并评价自然","e":"如画模式：人类会自觉不自觉地借助艺术形式来感受并评价包括自然在内的现实生活。"},
+{"id":77,"ch":6,"t":"mcq","kp":"天成之美","q":"天成之美的核心思想来自？","o":["孔子","庄子","毕达哥拉斯","康德"],"a":"庄子","e":"庄子的“天地之美”自然美思想，天成之美。"},
+{"id":78,"ch":6,"t":"mcq","kp":"天然美分类","q":"天然美分为哪三类？","o":["自然界的天然美、人生社会的天然美、艺术品的天然美","外在美、内在美、形式美","如画、比德、宇宙","山水、花鸟、人物"],"a":"自然界的天然美、人生社会的天然美、艺术品的天然美","e":"天然美可分为自然界的天然美、人生社会的天然美与艺术品的天然美三类。"},
+{"id":79,"ch":6,"t":"subj","kp":"自然美基本特性","q":"请写出自然美基本特性的四条（关键词即可）。","a":"1.对自然事物及其属性的依赖性或鲜明的自然性；2.自然美的内容相对朦胧、宽泛，侧重于自然事物的形式美；3.自然美的形态多变性与变异性；4.自然审美的处身性与不可传达性。","e":"自然美的基本特性（必考）共4条，见文档第六章。"},
+{"id":80,"ch":7,"t":"fill","kp":"美的艺术与艺术独立","q":"“美的艺术”从本质上奠定了____的基础。","a":"艺术独立","e":"“美的艺术”从本质上奠定了艺术独立的基础。"},
+{"id":81,"ch":7,"t":"fill","kp":"技术美的再现","q":"艺术美作为社会美的完美再现，主要体现在工艺美术中的器物审美以及艺术的____中。","a":"技艺崇拜","e":"艺术美作为社会美的完美再现：（1）表现为艺术美作为技术美的完美再现，主要体现在工艺美术中的器物审美以及艺术的技艺崇拜中。"},
+{"id":82,"ch":7,"t":"fill","kp":"黑格尔艺术终结","q":"黑格尔所谓“艺术的终结”是指艺术通过转向它物即____而趋向终结。","a":"哲学","e":"黑格尔所谓“艺术的终结”是指艺术通过转向它物即哲学而趋向终结。"},
+{"id":83,"ch":7,"t":"fill","kp":"丹托艺术终结","q":"丹托所谓“艺术的终结”指关于艺术史的某种____内在地终结了。","a":"叙事","e":"丹托所谓“艺术的终结”指关于艺术史的某种叙事内在地终结了。"},
+{"id":84,"ch":7,"t":"fill","kp":"人生艺术化","q":"人生艺术化将____视为艺术作品。","a":"个人生命","e":"人生艺术化是艺术美与人生的融合，它将个人生命视为艺术作品。"},
+{"id":85,"ch":7,"t":"mcq","kp":"艺术终结辨析","q":"艺术的“终结”与“死亡”、“终止”的区别，正确的是？","o":["终结就是死亡","终结偏重于一种内在事件的自行完满后的结束","终止就是终结","三者没有区别"],"a":"终结偏重于一种内在事件的自行完满后的结束","e":"艺术的“终结”并不意味着艺术的“死亡”，也不是艺术的“终止”；“终结”则偏重于一种内在事件的自行完满后的结束。"},
+{"id":86,"ch":7,"t":"mcq","kp":"审美理想形象塑造","q":"审美理想的形象塑造的两种表现是？","o":["肯定性形象塑造和否定性形象塑造","技术美和社会美","如画和比德","优美和崇高"],"a":"肯定性形象塑造和否定性形象塑造","e":"审美理想的形象塑造的两种表现：（1）符合审美理想的肯定性形象塑造；（2）背离审美理想的否定性形象塑造。"},
+{"id":87,"ch":7,"t":"mcq","kp":"劳作技艺化","q":"劳作技艺化是指？","o":["劳作变成艺术品","美的本质在主体劳作活动中的表现","装饰的人文意义","审美共通感"],"a":"美的本质在主体劳作活动中的表现","e":"劳作技艺化指美的本质在主体劳作活动中的表现。"},
+{"id":88,"ch":7,"t":"subj","kp":"自然美完美再现","q":"请写出艺术美作为自然美完美再现的四种表现。","a":"如画景致、比德情结、宇宙本体的追问、主体与自然的圆融（天人合一）。","e":"艺术美作为自然美的完美再现的四种表现：（1）如画景致（2）比德情结（3）宇宙本体的追问（4）主体与自然的圆融。"},
+{"id":89,"ch":8,"t":"fill","kp":"优美本质","q":"优美以____的和谐为主。","a":"感性形式","e":"优美以感性形式的和谐为主。"},
+{"id":90,"ch":8,"t":"fill","kp":"优美表现形式","q":"优美的表现形式有小巧、平静、舒缓、圆畅、____。","a":"单纯","e":"优美具有小巧、平静、舒缓、圆畅、单纯等表现形式。"},
+{"id":91,"ch":8,"t":"fill","kp":"崇高概念","q":"崇高既是美学范畴，也关联____，其特征为矛盾、对立、不和谐。","a":"道德品质","e":"（美学）崇高既是美学范畴，也关联道德品质，其特征为矛盾、对立、不和谐。"},
+{"id":92,"ch":8,"t":"fill","kp":"壮美","q":"王国维翻译康德、叔本华的著作时将崇高译为“____”。","a":"壮美","e":"王国维翻译康德、叔本华的著作时译为“壮美”。"},
+{"id":93,"ch":8,"t":"fill","kp":"老人与海名言","q":"《老人与海》中老人的名言：“一个人可以被____，但不能被打败。”","a":"毁灭","e":"“一个人可以被毁灭，但不能被打败。”"},
+{"id":94,"ch":8,"t":"mcq","kp":"优美案例","q":"下列哪项是优美的案例？","o":["云冈石窟佛像","透纳《暴风雪中的汽船》","莫奈《睡莲》","“大江东去，浪淘尽”"],"a":"莫奈《睡莲》","e":"优美案例：莫奈《睡莲》、唐代陶彩绘女舞俑；崇高案例：云冈石窟佛像、透纳《暴风雪中的汽船》。"},
+{"id":95,"ch":8,"t":"mcq","kp":"崇高本质","q":"崇高的本质特征是？","o":["感性形式的和谐","以痛感、压抑感为基础，由不和谐到和谐、由痛感到快感","小巧、平静、舒缓","直观愉悦"],"a":"以痛感、压抑感为基础，由不和谐到和谐、由痛感到快感","e":"崇高具有以痛感、压抑感为基础，由不和谐到和谐、由痛感到快感的复杂心理体验。"},
+{"id":96,"ch":8,"t":"mcq","kp":"朗基努斯","q":"朗基努斯的著作是？","o":["《论趣味的标准》","《论崇高》","《判断力批判》","《埃斯特惕卡》"],"a":"《论崇高》","e":"朗基努斯《论崇高》。"},
+{"id":97,"ch":8,"t":"subj","kp":"优美与崇高对比","q":"请写出优美与崇高的对比（各用一句话概括）。","a":"优美——感性形式的和谐；崇高——感性形式的不和谐。","e":"与优美的对比：优美——感性形式的和谐；崇高——感性形式的不和谐。"},
+{"id":98,"ch":9,"t":"fill","kp":"鲁迅论悲喜剧","q":"鲁迅说：“悲剧将人生有价值的东西____给人看，喜剧将那无价值的撕破给人看。”","a":"毁灭","e":"鲁迅：“悲剧将人生有价值的东西毁灭给人看，喜剧将那无价值的撕破给人看。”"},
+{"id":99,"ch":9,"t":"fill","kp":"俄狄浦斯","q":"《俄狄浦斯王》中，主角俄狄浦斯破解了____之谜。","a":"斯芬克斯","e":"智慧：破解斯芬克斯之谜。"},
+{"id":100,"ch":9,"t":"fill","kp":"喜剧核心","q":"喜剧的核心在于“____”。","a":"揭示矛盾","e":"喜剧的核心在于“揭示矛盾”。"},
+{"id":101,"ch":9,"t":"fill","kp":"钦差大臣主角","q":"《钦差大臣》的主角是____。","a":"赫列斯达科夫","e":"《钦差大臣》主角（赫列斯达科夫）。"},
+{"id":102,"ch":9,"t":"mcq","kp":"悲剧四要素","q":"《俄狄浦斯王》悲剧四要素不包括？","o":["悲剧主角","悲剧事件","悲剧悖论","悲剧舞台"],"a":"悲剧舞台","e":"《俄狄浦斯王》悲剧四要素：悲剧主角、悲剧事件、悲剧悖论、悲剧效果。"},
+{"id":103,"ch":9,"t":"mcq","kp":"悲剧效果","q":"悲剧效果包括？","o":["悲伤、怜悯、恐惧","笑、优越感、反思","和谐、愉快、宁静","痛感、压抑、快感"],"a":"悲伤、怜悯、恐惧","e":"悲剧效果——悲伤、怜悯（Pity）、恐惧（Fear）。"},
+{"id":104,"ch":9,"t":"mcq","kp":"喜剧四要素","q":"《钦差大臣》喜剧四要素不包括？","o":["喜剧主角","喜剧事件","喜剧矛盾","喜剧舞台"],"a":"喜剧舞台","e":"《钦差大臣》喜剧四要素：喜剧主角、喜剧事件、喜剧矛盾、喜剧效果。"},
+{"id":105,"ch":9,"t":"subj","kp":"悲剧本质","q":"请写出悲剧的本质定义（用文档原话概括）。","a":"悲剧是指具有值得人同情、认同的个体，在特定必然性的社会冲突中，遭遇不应有却又不可避免的不幸、失败甚至死亡结局的同时，个性遭到毁灭或者自由自觉的人性受到伤害，并激起审美者悲伤、怜悯与恐惧等复杂审美情感，乃至发生某种转变的一种审美形态。","e":"按文档悲剧的本质定义。"},
+{"id":106,"ch":10,"t":"fill","kp":"丑的界定","q":"广义的丑与广义的美相对立，是现实对人本质的____。","a":"否定","e":"广义的丑与广义的美相对立，是现实对人本质的否定。"},
+{"id":107,"ch":10,"t":"fill","kp":"丑的分类","q":"丑的分类有自然形态的丑、社会形态的丑和____的丑。","a":"艺术形态","e":"丑的分类：1.自然形态的丑 2.社会形态的丑 3.艺术形态的丑。"},
+{"id":108,"ch":10,"t":"fill","kp":"丑的审美特征","q":"丑的审美特征是____、无规律与不和谐。","a":"不完整","e":"不完整、无规律与不和谐等作为丑的审美特点。"},
+{"id":109,"ch":10,"t":"mcq","kp":"社会形态的丑","q":"社会形态的丑在审美实践中应该？","o":["包容甚至尊重","加以批判","辩证分析","直接欣赏"],"a":"加以批判","e":"社会形态的丑是与恶相关联的“恶丑”，是审美实践中应该加以批判的对象。"},
+{"id":110,"ch":10,"t":"mcq","kp":"酷","q":"“酷”作为丑的审美范畴，在当代哪类文化中具有突出地位？","o":["古典文化","日常流行文化和青少年亚文化","宗教文化","宫廷文化"],"a":"日常流行文化和青少年亚文化","e":"“酷”在当代日常流行文化和青少年亚文化中具有突出的地位。"},
+{"id":111,"ch":10,"t":"mcq","kp":"荒诞","q":"荒诞的审美特征不包括？","o":["形式的碎片化和丑怪","内容的平面化和无中心","主体的零度化和无力感","形式的完整与和谐"],"a":"形式的完整与和谐","e":"荒诞的审美特征：（1）形式的碎片化和丑怪（2）内容的平面化和无中心（3）主体的零度化和无力感。"},
+{"id":112,"ch":10,"t":"subj","kp":"怪","q":"请写出“怪”作为丑的审美范畴的定义（用文档原话概括）。","a":"“怪”是对正常的人和事及其间关系的正常尺度的一种夸张式变形，是一种极端反常化，即不是按事物的本来面貌，而是以一种变了形的面貌出现，是各种“古怪与夸张”组合而成的变形。","e":"按文档“怪”的定义。"}
+];
+/* ============ 情景题库（10道） ============ */
+var SCENES=[
+{"id":201,"ch":2,"q":"濠梁之辩：庄子说“鲦鱼出游从容，是鱼之乐也”，惠子反问“你不是鱼，怎么知道鱼的快乐？”这段对话体现的是什么？","o":["认识论的眼光","审美的眼光（移情）","心理距离","完形心理"],"a":"审美的眼光（移情）","e":"濠梁之辩：认识论的眼光（理智）VS 审美的眼光（移情）；凝神观照鱼时将自己的感情移入了其中。"},
+{"id":202,"ch":1,"q":"洞穴之喻：囚徒自幼被锁在洞穴中，只能看到墙上的影子，便以为影子就是真实。这说明了什么？","o":["美就是有用的","现实世界是对理式世界的模仿，艺术世界又是对现实美的模仿","美是理念的感性显现","美只存在于观赏者的心里"],"a":"现实世界是对理式世界的模仿，艺术世界又是对现实美的模仿","e":"洞穴之喻：现实世界是对理式世界的模仿，艺术世界又是对现实美的模仿。"},
+{"id":203,"ch":8,"q":"《老人与海》：圣地亚哥84天没捕到鱼，与大鱼搏斗数日，手掌被鱼线勒裂，鲨鱼来袭仍说“一个人可以被毁灭，但不能被打败”。这体现的是哪个审美范畴？","o":["优美","崇高","悲剧","喜剧"],"a":"崇高","e":"《老人与海》是崇高的案例：以痛感、压抑感为基础，由不和谐到和谐、由痛感到快感。"},
+{"id":204,"ch":9,"q":"《俄狄浦斯王》：俄狄浦斯为避祸离乡，却刚好踏入命运陷阱；追查凶手是正义，审判的却是自己。这对应悲剧的哪个要素？","o":["悲剧主角","悲剧事件","悲剧悖论","悲剧效果"],"a":"悲剧悖论","e":"悲剧悖论——“不应有”却又“不可避免”：动机与结果的悖论、正义与罪恶的悖论。"},
+{"id":205,"ch":9,"q":"《钦差大臣》：官员们排队给假钦差赫列斯达科夫行贿，恐惧又巴结。这对应喜剧的哪个要素？","o":["喜剧主角","喜剧事件","喜剧矛盾","喜剧效果"],"a":"喜剧事件","e":"喜剧事件——矛盾性与可笑性：权力幻影，官员们排队给假钦差行贿。"},
+{"id":206,"ch":1,"q":"壮锦纹样：壮锦纹样将吉祥、丰收等“理念”符号化，既是中华民族共同体意识的呈现，又因个人解读而呈现特殊性。这说明美具有什么特点？","o":["美只有特殊性","美只有普遍性","美在有特殊性的同时，又寻求普遍性","美与真、善无关"],"a":"美在有特殊性的同时，又寻求普遍性","e":"审美在有特殊性的同时，又寻求普遍性；壮锦纹样将吉祥、丰收等“理念”符号化。"},
+{"id":207,"ch":8,"q":"莫奈《睡莲》：池塘上睡莲的柔和光影，秀丽、清新、宁静。这属于哪个审美范畴？","o":["优美","崇高","悲剧","丑"],"a":"优美","e":"优美案例：莫奈《睡莲》。"},
+{"id":208,"ch":8,"q":"云冈石窟佛像：巨大的石窟佛像扑面而来，令人感到压抑与震撼。这属于哪个审美范畴？","o":["优美","崇高","喜剧","怪"],"a":"崇高","e":"崇高案例：云冈石窟佛像。"},
+{"id":209,"ch":6,"q":"“温润如玉”、“仁者乐山，智者乐水”：用玉的温润、山水的品格来比喻君子的道德。这是自然美的哪种欣赏模式？","o":["如画模式","比德模式","宇宙模式","天成模式"],"a":"比德模式","e":"比德模式：自然事物之所以美，是因为从中可感受到某种人格化的道德美；eg.“温润如玉”、“仁者乐山智者乐水”。"},
+{"id":210,"ch":7,"q":"《富春山居图》：画家把自然山水画进画里，让观者通过画来感受自然之美。这属于艺术美作为自然美完美再现的哪种表现？","o":["如画景致","比德情结","宇宙本体的追问","主体与自然的圆融"],"a":"如画景致","e":"艺术美作为自然美的完美再现：（1）表现为如画景致。（eg.《富春山居图》）"}
+];
+/* ============ 存储（localStorage，前缀 bdk_） ============ */
+function lsGet(k,d){try{var v=localStorage.getItem("bdk_"+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem("bdk_"+k,JSON.stringify(v));}catch(e){}}
+var store={
+ stats:lsGet("stats",{total:0,correct:0,byCh:{}}),
+ done:lsGet("done",{}),
+ wrong:lsGet("wrong",[]),
+ fav:lsGet("fav",[]),
+ favKp:lsGet("favKp",[]),
+ check:lsGet("check",{}),
+ days:lsGet("days",[]),
+ auto:lsGet("auto",[]),
+ autoMeta:lsGet("autoMeta",null)
+};
+function saveAll(){lsSet("stats",store.stats);lsSet("done",store.done);lsSet("wrong",store.wrong);
+ lsSet("fav",store.fav);lsSet("favKp",store.favKp);lsSet("check",store.check);lsSet("days",store.days);
+ lsSet("auto",store.auto);lsSet("autoMeta",store.autoMeta);}
+function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function markDay(){var t=todayStr();if(store.days.indexOf(t)<0){store.days.push(t);store.days.sort();}}
+function streak(){if(!store.days.length)return 0;var set={};store.days.forEach(function(d){set[d]=1;});
+ var d=new Date();if(!set[todayStr(d)]){d.setDate(d.getDate()-1);if(!set[todayStr(d)])return 0;}
+ var n=0;while(set[todayStr(d)]){n++;d.setDate(d.getDate()-1);}return n;}
+/* ============ 工具 ============ */
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function uid(q){return q.uid;}
+QUESTIONS.forEach(function(q){q.uid="b"+q.id;});
+SCENES.forEach(function(q){q.uid="s"+q.id;q.t="mcq";q.kp=q.kp||"情景题";});
+function allQuestions(){return QUESTIONS.concat(store.auto);}
+function findQ(u){var all=allQuestions().concat(SCENES);for(var i=0;i<all.length;i++)if(all[i].uid===u)return all[i];return null;}
+var TYPE_NAME={fill:"填空",mcq:"选择",subj:"主观"};
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},2200);}
+function norm(s){s=String(s||"");
+ s=s.replace(/[\uFF01-\uFF5E]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});
+ s=s.replace(/\u3000/g," ").toLowerCase();
+ s=s.replace(/[\s，。、；：？！·・.,;:?!'"“”‘’《》〈〉「」『』()（）\[\]【】\-—_/\\]/g,"");
+ return s;}
+function fillCorrect(input,answer){
+ var u=norm(input);if(!u)return false;
+ var cands=[answer];
+ var m=String(answer).match(/[（(]([^）)]+)[）)]/);
+ if(m){cands.push(String(answer).replace(/[（(][^）)]+[）)]/g,""));cands.push(m[1]);}
+ String(answer).split(/[·、/]/).forEach(function(p){if(p.trim().length>=2)cands.push(p);});
+ var numMap={"四":"4","4":"四"};
+ for(var i=0;i<cands.length;i++){var c=norm(cands[i]);if(!c)continue;
+  if(u===c)return true;
+  if(numMap[u]&&numMap[u]===c)return true;
+  if(/^\d+$/.test(c)&&u===c+"年")return true;
+  if(/^\d+年$/.test(u)&&u.replace("年","")===c)return true;}
+ return false;}
+function recordAnswer(q,ok){
+ store.stats.total++;if(ok)store.stats.correct++;
+ var key=q.auto?"auto":String(q.ch);
+ if(!store.stats.byCh[key])store.stats.byCh[key]={total:0,correct:0};
+ store.stats.byCh[key].total++;if(ok)store.stats.byCh[key].correct++;
+ store.done[q.uid]=1;markDay();
+ if(!ok&&store.wrong.indexOf(q.uid)<0)store.wrong.push(q.uid);
+ saveAll();renderTabbar();}
+function toggleFav(u){var i=store.fav.indexOf(u);
+ if(i>=0){store.fav.splice(i,1);toast("已取消收藏");}else{store.fav.push(u);toast("已收藏");}
+ saveAll();}
+function isFav(u){return store.fav.indexOf(u)>=0;}
+function removeWrong(u){var i=store.wrong.indexOf(u);if(i>=0)store.wrong.splice(i,1);saveAll();renderTabbar();}
+/* ============ 导航 ============ */
+var TABS=[
+ {id:"home",label:"首页",icon:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>'},
+ {id:"practice",label:"练习",icon:'<path d="M5 20h4L19.5 9.5a2.1 2.1 0 0 0-3-3L6 17v3z"/><path d="M14.5 6.5l3 3"/>'},
+ {id:"test",label:"自测",icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'},
+ {id:"wrong",label:"错题",icon:'<path d="M6 3h13v18l-3.2-2.4L12.6 21l-3.2-2.4L6 21z"/><path d="M9.5 8h6M9.5 12h6"/>'},
+ {id:"scene",label:"情景",icon:'<rect x="3.5" y="6" width="13" height="14" rx="2"/><path d="M7.5 6V4.5A1.5 1.5 0 0 1 9 3h9.5A1.5 1.5 0 0 1 20 4.5V15a1.5 1.5 0 0 1-1.5 1.5H16.5"/>'},
+ {id:"mine",label:"我的",icon:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/>'}
+];
+var curTab="home";
+function renderTabbar(){
+ document.getElementById("tabbar").innerHTML=TABS.map(function(t){
+  var badge=(t.id==="wrong"&&store.wrong.length)?'<span class="badge">'+store.wrong.length+'</span>':"";
+  return '<button class="tab'+(curTab===t.id?" on":"")+'" data-tab="'+t.id+'" aria-label="'+t.label+'">'+badge+
+   '<svg viewBox="0 0 24 24">'+t.icon+'</svg><span>'+t.label+'</span></button>';}).join("");
+ var btns=document.querySelectorAll(".tab");
+ for(var i=0;i<btns.length;i++)btns[i].onclick=function(){go(this.getAttribute("data-tab"));};
+}
+function go(tab){
+ curTab=tab;
+ TABS.forEach(function(t){document.getElementById("view-"+t.id).classList.toggle("on",t.id===tab);});
+ renderTabbar();window.scrollTo(0,0);
+ if(tab==="home")renderHome();
+ if(tab==="practice")renderPracticeSetup();
+ if(tab==="test")renderTestSetup();
+ if(tab==="wrong")renderWrong();
+ if(tab==="scene")renderScene();
+ if(tab==="mine")renderMine();
+}
+/* ============ 首页 ============ */
+function chapterProgress(ch){
+ var qs=QUESTIONS.filter(function(q){return q.ch===ch;});
+ var done=qs.filter(function(q){return store.done[q.uid];}).length;
+ return {done:done,total:qs.length,pct:qs.length?Math.round(done/qs.length*100):0};}
+function weakestChapter(){
+ var best=null;
+ CHAPTERS.forEach(function(c){var s=store.stats.byCh[String(c.ch)];
+  if(s&&s.total>=3){var acc=s.correct/s.total;if(!best||acc<best.acc)best={ch:c.ch,acc:acc,total:s.total};}});
+ if(best)return best;
+ var least=null;
+ CHAPTERS.forEach(function(c){var p=chapterProgress(c.ch);
+  if(!least||p.pct<least.pct)least={ch:c.ch,acc:null,pct:p.pct};});
+ return least;}
+function kpTotal(){var n=0;CHAPTERS.forEach(function(c){n+=KP[c.ch].length;});return n;}
+function kpDone(){var n=0;CHAPTERS.forEach(function(c){KP[c.ch].forEach(function(k,i){if(store.check[c.ch+"_"+i])n++;});});return n;}
+function renderHome(){
+ var acc=store.stats.total?Math.round(store.stats.correct/store.stats.total*100):0;
+ var weak=weakestChapter();
+ var weakC=CHAPTERS.filter(function(c){return c.ch===weak.ch;})[0];
+ var plan="";
+ if(store.wrong.length)
+  plan+='<button class="plan-item" data-act="wrong"><span class="dot"></span><span class="txt"><b>先清错题本</b><span>还有 '+store.wrong.length+' 道错题等着重练</span></span><span class="go">去复习 ›</span></button>';
+ plan+='<button class="plan-item" data-act="weak"><span class="dot"></span><span class="txt"><b>主攻'+esc(chTitle(weakC))+'</b><span>'+
+  (weak.acc!==null?("这一章正确率 "+Math.round(weak.acc*100)+"%，是目前最薄弱的一章"):"这一章进度最靠后，先从这里推进")+
+  '</span></span><span class="go">开始练 ›</span></button>';
+ plan+='<button class="plan-item" data-act="scene"><span class="dot"></span><span class="txt"><b>碎片时间速刷</b><span>情景题 + 概念卡片，几分钟刷一轮</span></span><span class="go">去速刷 ›</span></button>';
+ if(kpDone()<kpTotal())
+  plan+='<button class="plan-item" data-act="check"><span class="dot"></span><span class="txt"><b>知识点打卡</b><span>已掌握 '+kpDone()+" / "+kpTotal()+' 个知识点</span></span><span class="go">去打卡 ›</span></button>';
+ var chapters=CHAPTERS.map(function(c){var p=chapterProgress(c.ch);
+  return '<button class="ch-row" data-ch="'+c.ch+'"><span class="ch-no">'+(c.no||"绪论")+'</span>'+
+   '<span class="ch-main"><b>'+esc(c.no?c.name:"美学概论")+'</b><span class="bar"><i style="width:'+p.pct+'%"></i></span></span>'+
+   '<span class="ch-meta"><b>'+p.done+"</b> / "+p.total+" 题<br>"+p.pct+"%</span></button>";}).join("");
+ document.getElementById("view-home").innerHTML=
+  '<div class="hero"><div class="kicker">背 得 快</div><h1>美学原理</h1>'+
+  '<p>绪论到第十章，共 '+QUESTIONS.length+' 道题，全部按课程文档出。每天刷一点，考前不慌。</p></div>'+
+  '<div class="stats">'+
+   '<div class="stat"><div class="num">'+store.stats.total+'</div><div class="lab">总答题</div></div>'+
+   '<div class="stat"><div class="num">'+(store.stats.total?acc+"<em>%</em>":"—")+'</div><div class="lab">正确率</div></div>'+
+   '<div class="stat"><div class="num">'+streak()+'<em> 天</em></div><div class="lab">连续打卡</div></div>'+
+  '</div>'+
+  '<div class="card"><h2>今日计划<span class="sub">按错题和薄弱章节推荐</span></h2>'+plan+'</div>'+
+  '<button class="upload-cta" id="home-upload"><span class="up-ic">↑</span><span style="flex:1">'+
+   '<b>上传新文档，自动生成题库</b><span>支持 .txt / .md / .docx，只用文档里的文字出题</span></span><span>›</span></button>'+
+  (store.auto.length?'<div class="card"><h2>自动生成题库<span class="sub">'+esc(store.autoMeta?store.autoMeta.name:"")+" · "+store.auto.length+' 题</span></h2>'+
+   '<div class="btn-row"><button class="btn" id="home-auto-practice">单独练自动题库</button>'+
+   '<button class="btn plain" id="home-auto-del">删除</button></div></div>':"")+
+  '<div class="card"><h2>章节练习<span class="sub">点一章直接开练</span></h2>'+chapters+'</div>';
+ var rows=document.querySelectorAll("#view-home .ch-row");
+ for(var i=0;i<rows.length;i++)rows[i].onclick=function(){
+   practiceSel={src:"builtin",ch:parseInt(this.getAttribute("data-ch"),10),type:"all"};go("practice");startPractice();};
+ var items=document.querySelectorAll("#view-home .plan-item");
+ for(var j=0;j<items.length;j++)items[j].onclick=function(){
+   var act=this.getAttribute("data-act");
+   if(act==="wrong")go("wrong");
+   else if(act==="weak"){practiceSel={src:"builtin",ch:weak.ch,type:"all"};go("practice");startPractice();}
+   else if(act==="scene")go("scene");
+   else if(act==="check"){go("mine");renderMineSub("check");}};
+ document.getElementById("home-upload").onclick=function(){triggerUpload();};
+ var ap=document.getElementById("home-auto-practice");
+ if(ap)ap.onclick=function(){practiceSel={src:"auto",ch:"all",type:"all"};go("practice");startPractice();};
+ var ad=document.getElementById("home-auto-del");
+ if(ad)ad.onclick=function(){deleteAuto();renderHome();};
+}
+/* ============ 通用答题引擎 ============ */
+/* session: {list, idx, correct, wrongList:[], containerId, title, onDone, allowRemoveWrong} */
+var session=null;
+function startSession(opts){
+ session={list:opts.list,idx:0,correct:0,wrongList:[],containerId:opts.containerId,
+  title:opts.title||"",onDone:opts.onDone,allowRemoveWrong:!!opts.allowRemoveWrong,answered:false};
+ renderQuestion();
+}
+function qTags(q){
+ var h='<span class="tag">'+(TYPE_NAME[q.t]||"选择")+'</span>';
+ h+='<span class="tag gray">'+esc(q.auto?"自动生成":chName(q.ch))+'</span>';
+ if(q.auto)h+='<span class="tag amber">自动生成</span>';
+ return h;
+}
+function renderQuestion(){
+ var box=document.getElementById(session.containerId);
+ if(session.idx>=session.list.length){renderSessionDone();return;}
+ var q=session.list[session.idx];session.answered=false;
+ var head='<div class="card"><div class="q-head">'+qTags(q)+
+  '<span class="q-prog">'+(session.idx+1)+" / "+session.list.length+'</span>'+
+  '<button class="fav-btn'+(isFav(q.uid)?" on":"")+'" id="q-fav" aria-label="收藏">'+(isFav(q.uid)?"★":"☆")+'</button></div>'+
+  '<div class="bar" style="margin-top:10px"><i style="width:'+Math.round(session.idx/session.list.length*100)+'%"></i></div>'+
+  '<div class="q-text">'+esc(q.q)+'</div>'+
+  (q.kp?'<div class="q-kp">知识点：'+esc(q.kp)+'</div>':"");
+ var body="";
+ if(q.t==="fill"){
+  body='<input class="fill-input" id="q-input" type="text" placeholder="输入挖掉的关键词" autocomplete="off" enterkeyhint="done">'+
+   '<div class="btn-row"><button class="btn" id="q-submit">提交答案</button></div>';
+ }else if(q.t==="subj"){
+  body='<textarea class="subj-input" id="q-input" placeholder="先自己写关键词或关键句，再对照参考答案"></textarea>'+
+   '<div class="btn-row"><button class="btn" id="q-submit">对照参考答案</button></div>';
+ }else{
+  body=q.o.map(function(op,i){
+   return '<button class="opt" data-i="'+i+'"><span class="letter">'+"ABCD"[i]+'</span>'+esc(op)+'</button>';}).join("");
+ }
+ box.innerHTML=(session.title?'<div class="sec-title">'+esc(session.title)+'</div>':"")+head+body+'<div id="q-feedback"></div></div>';
+ box.querySelector("#q-fav").onclick=function(){toggleFav(q.uid);
+  this.classList.toggle("on",isFav(q.uid));this.textContent=isFav(q.uid)?"★":"☆";};
+ if(q.t==="fill"){
+  var inp=box.querySelector("#q-input");inp.focus();
+  var submit=function(){if(session.answered)return;
+   if(!inp.value.trim()){toast("先输入答案");return;}
+   judge(q,fillCorrect(inp.value,q.a),inp.value);};
+  box.querySelector("#q-submit").onclick=submit;
+  inp.onkeydown=function(e){if(e.key==="Enter")submit();};
+ }else if(q.t==="subj"){
+  box.querySelector("#q-submit").onclick=function(){
+   if(session.answered)return;session.answered=true;
+   var fb=box.querySelector("#q-feedback");
+   fb.innerHTML='<div class="feedback ok"><div class="verdict">参考答案（文档原话）</div>'+
+    '<div class="ans"><b>'+esc(q.a)+'</b></div><div class="exp">'+esc(q.e)+'</div></div>'+
+    '<div class="btn-row"><button class="btn" id="subj-yes">会了</button>'+
+    '<button class="btn ghost" id="subj-no">没会</button></div>';
+   fb.querySelector("#subj-yes").onclick=function(){finishJudge(q,true);};
+   fb.querySelector("#subj-no").onclick=function(){finishJudge(q,false);};
+  };
+ }else{
+  var opts=box.querySelectorAll(".opt");
+  for(var i=0;i<opts.length;i++)opts[i].onclick=function(){
+   if(session.answered)return;
+   var chosen=q.o[parseInt(this.getAttribute("data-i"),10)];
+   var ok=chosen===q.a;
+   for(var k=0;k<opts.length;k++){opts[k].disabled=true;
+    if(q.o[k]===q.a)opts[k].classList.add("right");}
+   if(!ok)this.classList.add("wrong");
+   judge(q,ok,chosen);};
+ }
+}
+function judge(q,ok,userAns){
+ session.answered=true;
+ finishJudge(q,ok,userAns,true);
+}
+function finishJudge(q,ok,userAns,showFeedback){
+ if(ok)session.correct++;else session.wrongList.push(q);
+ recordAnswer(q,ok);
+ var box=document.getElementById(session.containerId);
+ var fb=box.querySelector("#q-feedback");
+ var inWrong=store.wrong.indexOf(q.uid)>=0;
+ var html="";
+ if(showFeedback!==false||q.t!=="subj"){
+  html='<div class="feedback '+(ok?"ok":"no")+'"><div class="verdict">'+(ok?"答对了":"答错了")+'</div>'+
+   (ok?"":'<div class="ans">正确答案：<b>'+esc(q.a)+'</b></div>')+
+   '<div class="exp">'+esc(q.e)+'</div>'+
+   (!ok?'<div class="exp">已自动加入错题本。</div>':"")+'</div>';
+ }else{
+  html='<div class="feedback '+(ok?"ok":"no")+'"><div class="verdict">'+(ok?"记住了，继续":"没关系，已加入错题本")+'</div></div>';
+ }
+ var last=session.idx>=session.list.length-1;
+ html+='<div class="btn-row">';
+ if(session.allowRemoveWrong&&ok&&inWrong)
+  html+='<button class="btn ghost" id="q-remove-wrong">移出错题本</button>';
+ html+='<button class="btn" id="q-next">'+(last?"看结果":"下一题")+'</button></div>';
+ fb.innerHTML=html;
+ var rm=fb.querySelector("#q-remove-wrong");
+ if(rm)rm.onclick=function(){removeWrong(q.uid);toast("已移出错题本");rm.remove();};
+ fb.querySelector("#q-next").onclick=function(){session.idx++;renderQuestion();window.scrollTo(0,0);};
+ var sub=box.querySelector("#q-submit");if(sub)sub.disabled=true;
+ var inp=box.querySelector("#q-input");if(inp)inp.disabled=true;
+}
+function renderSessionDone(){
+ var box=document.getElementById(session.containerId);
+ var total=session.list.length;
+ var acc=total?Math.round(session.correct/total*100):0;
+ var wrongHtml="";
+ if(session.wrongList.length){
+  wrongHtml='<div class="card"><h2>本轮错题<span class="sub">已自动加入错题本</span></h2>'+
+   session.wrongList.map(function(q){
+    return '<div class="list-item"><div class="q">'+esc(q.q)+'</div>'+
+     '<div class="meta">正确答案：'+esc(q.a)+" · "+esc(q.auto?"自动生成":chName(q.ch))+'</div></div>';}).join("")+'</div>';
+ }
+ box.innerHTML='<div class="card"><div class="score-big">'+session.correct+'<em> / '+total+'</em></div>'+
+  '<p style="text-align:center;color:var(--muted);margin:4px 0 0">正确率 '+acc+"%"+(acc===100?"，全对，漂亮！":acc>=80?"，很稳，错题再过一遍就好。":"，错题已收进错题本，逐题重练吧。")+'</p>'+
+  '<div class="btn-row"><button class="btn" id="sess-again">再来一轮</button>'+
+  '<button class="btn plain" id="sess-home">回首页</button></div></div>'+wrongHtml;
+ var again=session.onDone;
+ box.querySelector("#sess-again").onclick=function(){if(again)again();};
+ box.querySelector("#sess-home").onclick=function(){go("home");};
+}
+/* ============ 练习 ============ */
+var practiceSel={src:"builtin",ch:"all",type:"all"};
+function renderPracticeSetup(){
+ var srcChips=[["builtin","内置题库"],["all","内置 + 自动生成"],["auto","只练自动生成"]].map(function(s){
+  return '<button class="chip'+(practiceSel.src===s[0]?" on":"")+'" data-src="'+s[0]+'">'+s[1]+
+   (s[0]==="auto"?"（"+store.auto.length+"）":"")+'</button>';}).join("");
+ var chChips='<button class="chip'+(practiceSel.ch==="all"?" on":"")+'" data-ch="all">全部章节（混合）</button>'+
+  CHAPTERS.map(function(c){return '<button class="chip'+(practiceSel.ch===c.ch?" on":"")+'" data-ch="'+c.ch+'">'+esc(chTitle(c))+'</button>';}).join("");
+ var typeChips=[["all","全部题型"],["fill","关键词填空"],["mcq","选择题"],["subj","主观题"]].map(function(t){
+  return '<button class="chip'+(practiceSel.type===t[0]?" on":"")+'" data-type="'+t[0]+'">'+t[1]+'</button>';}).join("");
+ var count=practicePool().length;
+ document.getElementById("view-practice").innerHTML=
+  '<div class="sec-title">练习</div><p class="sec-sub">选好范围，逐题作答，答完立刻看文档原话和解析。答错自动进错题本。</p>'+
+  '<div class="card"><h2>题库来源</h2><div class="chips">'+srcChips+'</div>'+
+  (store.auto.length?"":'<p class="note" style="margin-top:10px">还没有自动生成题库，在首页上传文档就能生成。</p>')+'</div>'+
+  '<div class="card"><h2>章节</h2><div class="chips">'+chChips+'</div></div>'+
+  '<div class="card"><h2>题型</h2><div class="chips">'+typeChips+'</div>'+
+  '<div class="btn-row"><button class="btn block" id="practice-start" '+(count?"":"disabled")+'>开始练习（'+count+' 题）</button></div></div>';
+ bindChips("#view-practice [data-src]",function(v){practiceSel.src=v;renderPracticeSetup();},"data-src");
+ bindChips("#view-practice [data-ch]",function(v){practiceSel.ch=(v==="all"?"all":parseInt(v,10));renderPracticeSetup();},"data-ch");
+ bindChips("#view-practice [data-type]",function(v){practiceSel.type=v;renderPracticeSetup();},"data-type");
+ var st=document.getElementById("practice-start");
+ if(st)st.onclick=startPractice;
+}
+function bindChips(sel,fn,attr){
+ var els=document.querySelectorAll(sel);
+ for(var i=0;i<els.length;i++)els[i].onclick=function(){fn(this.getAttribute(attr));};
+}
+function practicePool(){
+ var pool=[];
+ if(practiceSel.src!=="auto")pool=pool.concat(QUESTIONS);
+ if(practiceSel.src!=="builtin")pool=pool.concat(store.auto);
+ if(practiceSel.ch!=="all")pool=pool.filter(function(q){return q.ch===practiceSel.ch;});
+ if(practiceSel.type!=="all")pool=pool.filter(function(q){return q.t===practiceSel.type;});
+ return pool;
+}
+function startPractice(){
+ var pool=practicePool();
+ if(!pool.length){toast("这个范围里没有题");renderPracticeSetup();return;}
+ var list=(practiceSel.ch==="all")?shuffle(pool):pool;
+ startSession({list:list,containerId:"view-practice",title:"练习",
+  onDone:function(){startPractice();}});
+ window.scrollTo(0,0);
+}
+/* ============ 填空自测 ============ */
+var testCount=10;
+function renderTestSetup(){
+ var fillTotal=QUESTIONS.filter(function(q){return q.t==="fill";}).length+
+  store.auto.filter(function(q){return q.t==="fill";}).length;
+ document.getElementById("view-test").innerHTML=
+  '<div class="sec-title">填空自测</div><p class="sec-sub">随机抽填空题，逐题作答。判分忽略空格和全半角差异，错题自动进错题本。</p>'+
+  '<div class="card"><h2>选数量<span class="sub">填空题共 '+fillTotal+' 道</span></h2>'+
+  '<div class="chips">'+[10,20,30].map(function(n){
+    return '<button class="chip'+(testCount===n?" on":"")+'" data-n="'+n+'">'+n+' 道</button>';}).join("")+'</div>'+
+  '<div class="btn-row"><button class="btn block" id="test-start">开始自测</button></div></div>';
+ bindChips("#view-test [data-n]",function(v){testCount=parseInt(v,10);renderTestSetup();},"data-n");
+ document.getElementById("test-start").onclick=startTest;
+}
+function startTest(){
+ var pool=allQuestions().filter(function(q){return q.t==="fill";});
+ var list=shuffle(pool).slice(0,Math.min(testCount,pool.length));
+ startSession({list:list,containerId:"view-test",title:"填空自测 · "+list.length+" 题",
+  onDone:function(){renderTestSetup();}});
+ window.scrollTo(0,0);
+}
+/* ============ 错题本 ============ */
+function renderWrong(){
+ var qs=store.wrong.map(findQ).filter(Boolean);
+ var box=document.getElementById("view-wrong");
+ if(!qs.length){
+  box.innerHTML='<div class="sec-title">错题本</div><div class="card"><div class="empty">'+
+   '<div class="big">错题本是空的</div>练习或自测里答错的题会自动收进来。<br>'+
+   '<div class="btn-row" style="max-width:280px;margin:16px auto 0"><button class="btn block" id="wrong-go-practice">去练习</button></div></div></div>';
+  document.getElementById("wrong-go-practice").onclick=function(){go("practice");};
+  return;
+ }
+ box.innerHTML='<div class="sec-title">错题本</div><p class="sec-sub">共 '+qs.length+' 道。逐题重练，答对后可以移出。</p>'+
+  '<div class="btn-row"><button class="btn" id="wrong-all">全部重练（'+qs.length+' 题）</button>'+
+  '<button class="btn plain" id="wrong-clear">清空错题本</button></div>'+
+  '<div class="card">'+qs.map(function(q){
+   return '<div class="list-item"><div class="q">'+esc(q.q)+'</div>'+
+    '<div class="meta">'+(TYPE_NAME[q.t]||"选择")+" · "+esc(q.auto?"自动生成":chName(q.ch))+(q.kp?" · "+esc(q.kp):"")+'</div>'+
+    '<div class="acts"><button class="mini-btn red" data-retry="'+q.uid+'">重练这道</button>'+
+    '<button class="mini-btn" data-show="'+q.uid+'">看答案</button>'+
+    '<button class="mini-btn" data-remove="'+q.uid+'">移出错题本</button></div>'+
+    '<div class="meta" id="ans-'+q.uid+'" style="display:none;margin-top:8px">正确答案：<b>'+esc(q.a)+'</b><br>'+esc(q.e)+'</div></div>';
+  }).join("")+'</div>';
+ document.getElementById("wrong-all").onclick=function(){
+  startSession({list:shuffle(qs),containerId:"view-wrong",title:"错题重练",allowRemoveWrong:true,
+   onDone:function(){renderWrong();}});window.scrollTo(0,0);};
+ document.getElementById("wrong-clear").onclick=function(){
+  if(this.getAttribute("data-confirm")){store.wrong=[];saveAll();renderTabbar();renderWrong();toast("错题本已清空");}
+  else{this.setAttribute("data-confirm","1");this.textContent="再点一次确认清空";}};
+ bindWrongBtns(box);
+}
+function bindWrongBtns(box){
+ var r=box.querySelectorAll("[data-retry]");
+ for(var i=0;i<r.length;i++)r[i].onclick=function(){
+  var q=findQ(this.getAttribute("data-retry"));if(!q)return;
+  startSession({list:[q],containerId:"view-wrong",title:"错题重练",allowRemoveWrong:true,
+   onDone:function(){renderWrong();}});window.scrollTo(0,0);};
+ var s=box.querySelectorAll("[data-show]");
+ for(var j=0;j<s.length;j++)s[j].onclick=function(){
+  var el=box.querySelector('[id="ans-'+this.getAttribute("data-show")+'"]');
+  el.style.display=(el.style.display==="none")?"block":"none";};
+ var rm=box.querySelectorAll("[data-remove]");
+ for(var k=0;k<rm.length;k++)rm[k].onclick=function(){
+  removeWrong(this.getAttribute("data-remove"));renderWrong();toast("已移出错题本");};
+}
+/* ============ 情景 + 碎片速刷 ============ */
+var sceneMode="scene";
+var flashDeck=[],flashIdx=0,flashKnown=0,flashUnknown=[];
+function renderScene(){
+ var box=document.getElementById("view-scene");
+ box.innerHTML='<div class="sec-title">情景化碎片复习</div>'+
+  '<p class="sec-sub">把概念放回文档的例子里记，或者用卡片快速过一遍概念名。</p>'+
+  '<div class="chips"><button class="chip'+(sceneMode==="scene"?" on":"")+'" data-mode="scene">情景题（'+SCENES.length+' 道）</button>'+
+  '<button class="chip'+(sceneMode==="flash"?" on":"")+'" data-mode="flash">碎片时间速刷（卡片）</button></div>'+
+  '<div id="scene-body"></div>';
+ bindChips("#view-scene [data-mode]",function(v){sceneMode=v;renderScene();},"data-mode");
+ if(sceneMode==="scene"){
+  document.getElementById("scene-body").innerHTML=
+   '<div class="card"><h2>情景题</h2><p class="note">题干是文档里的例子和案例，问它对应哪个概念。逐题作答，答完看解析，答错进错题本。</p>'+
+   '<div class="btn-row"><button class="btn block" id="scene-start">开始情景题</button></div></div>';
+  document.getElementById("scene-start").onclick=startScene;
+ }else{
+  startFlash();
+ }
+}
+function startScene(){
+ startSession({list:shuffle(SCENES),containerId:"scene-body",title:"",
+  onDone:function(){startScene();}});
+ window.scrollTo(0,0);
+}
+function allKpCards(){
+ var cards=[];
+ CHAPTERS.forEach(function(c){KP[c.ch].forEach(function(k,i){
+  cards.push({ch:c.ch,idx:i,name:k[0],def:k[1]});});});
+ return cards;
+}
+function startFlash(){
+ flashDeck=shuffle(allKpCards());flashIdx=0;flashKnown=0;flashUnknown=[];
+ renderFlash();
+}
+function renderFlash(){
+ var body=document.getElementById("scene-body");if(!body)return;
+ if(flashIdx>=flashDeck.length){
+  body.innerHTML='<div class="card"><div class="score-big">'+flashKnown+'<em> / '+flashDeck.length+'</em></div>'+
+   '<p style="text-align:center;color:var(--muted);margin:4px 0 0">认识 '+flashKnown+' 张，不认识 '+flashUnknown.length+' 张。</p>'+
+   (flashUnknown.length?'<div style="margin-top:14px">'+flashUnknown.map(function(c){
+     return '<div class="list-item"><div class="q"><b>'+esc(c.name)+'</b></div><div class="meta">'+esc(c.def)+'</div></div>';}).join("")+'</div>':"")+
+   '<div class="btn-row"><button class="btn" id="flash-again">再刷一轮</button>'+
+   (flashUnknown.length?'<button class="btn ghost" id="flash-unknown">只刷不认识的</button>':"")+'</div></div>';
+  document.getElementById("flash-again").onclick=startFlash;
+  var fu=document.getElementById("flash-unknown");
+  if(fu)fu.onclick=function(){flashDeck=shuffle(flashUnknown);flashIdx=0;flashKnown=0;flashUnknown=[];renderFlash();};
+  return;
+ }
+ var c=flashDeck[flashIdx];
+ var kpKey=c.ch+"_"+c.idx;
+ body.innerHTML=
+  '<p class="note" style="margin-top:14px">第 '+(flashIdx+1)+" / "+flashDeck.length+' 张 · 点卡片翻面</p>'+
+  '<div class="flash" id="flash-card"><div class="flash-inner">'+
+   '<div class="flash-face"><div class="ch-lab">'+esc(chName(c.ch))+'</div>'+
+    '<div class="term">'+esc(c.name)+'</div><div class="hint">先自己想释义，再点卡片看背面</div></div>'+
+   '<div class="flash-face flash-back"><div class="ch-lab">'+esc(c.name)+'</div>'+
+    '<div class="def">'+esc(c.def)+'</div><div class="hint">文档原话释义</div></div>'+
+  '</div></div>'+
+  '<div class="btn-row"><button class="btn ghost" id="flash-no">不认识</button>'+
+  '<button class="btn" id="flash-yes">认识</button></div>'+
+  '<div class="btn-row"><button class="btn plain" id="flash-fav">'+(store.favKp.indexOf(kpKey)>=0?"★ 已收藏这个知识点":"☆ 收藏这个知识点")+'</button></div>';
+ var card=document.getElementById("flash-card");
+ card.onclick=function(){card.classList.toggle("flipped");};
+ document.getElementById("flash-yes").onclick=function(){flashKnown++;flashIdx++;markDay();saveAll();renderFlash();};
+ document.getElementById("flash-no").onclick=function(){flashUnknown.push(c);flashIdx++;markDay();saveAll();renderFlash();};
+ document.getElementById("flash-fav").onclick=function(){
+  var i=store.favKp.indexOf(kpKey);
+  if(i>=0){store.favKp.splice(i,1);toast("已取消收藏");}else{store.favKp.push(kpKey);toast("已收藏知识点");}
+  saveAll();renderFlash();};
+}
+/* ============ 我的 ============ */
+function renderMine(){
+ var box=document.getElementById("view-mine");
+ var acc=store.stats.total?Math.round(store.stats.correct/store.stats.total*100):0;
+ box.innerHTML='<div class="sec-title">我的</div>'+
+  '<p class="sec-sub">总答题 '+store.stats.total+' · 正确率 '+(store.stats.total?acc+"%":"—")+
+  ' · 连续打卡 '+streak()+' 天 · 错题 '+store.wrong.length+' 道</p>'+
+  '<button class="upload-cta" id="mine-upload"><span class="up-ic">↑</span><span style="flex:1">'+
+  '<b>上传文档生成题库</b><span>.txt / .md / .docx，纯前端解析，不走服务器</span></span><span>›</span></button>'+
+  '<div class="card">'+
+  mineRow("check","卡","知识点打卡","已掌握 "+kpDone()+" / "+kpTotal()+" 个 · 累计打卡 "+store.days.length+" 天")+
+  mineRow("fav","藏","我的收藏","收藏题目 "+store.fav.length+" 道 · 收藏知识点 "+store.favKp.length+" 个")+
+  mineRow("stats","计","学习统计","总答题、正确率和各章节正确率")+
+  mineRow("search","搜","搜索","按关键词搜知识点和题目")+
+  mineRow("upload","传","上传与自动题库",store.auto.length?("已有自动生成题库 "+store.auto.length+" 题，可单独练或删除"):"上传文档后自动生成填空题和选择题")+
+  '</div>';
+ document.getElementById("mine-upload").onclick=function(){triggerUpload();};
+ var rows=box.querySelectorAll("[data-sub]");
+ for(var i=0;i<rows.length;i++)rows[i].onclick=function(){renderMineSub(this.getAttribute("data-sub"));};
+}
+function mineRow(id,ic,title,sub){
+ return '<button class="menu-row" data-sub="'+id+'"><span class="ic">'+ic+'</span>'+
+  '<span class="txt"><b>'+title+'</b><span>'+sub+'</span></span><span class="arrow">›</span></button>';
+}
+function mineHead(title){
+ return '<button class="back-btn" id="mine-back">‹ 返回我的</button><div class="sec-title" style="margin-top:0">'+title+'</div>';
+}
+function bindMineBack(){var b=document.getElementById("mine-back");if(b)b.onclick=renderMine;}
+function renderMineSub(sub){
+ var box=document.getElementById("view-mine");window.scrollTo(0,0);
+ if(sub==="check")renderCheck(box);
+ else if(sub==="fav")renderFav(box);
+ else if(sub==="stats")renderStats(box);
+ else if(sub==="search")renderSearch(box);
+ else if(sub==="upload")renderUploadPage(box);
+}
+/* ---- 知识点打卡 ---- */
+function renderCheck(box){
+ var html=mineHead("知识点打卡")+
+  '<p class="sec-sub">掌握了就打卡，再点一次可取消。累计打卡 '+store.days.length+' 天 · 连续打卡 '+streak()+' 天 · 已掌握 '+kpDone()+" / "+kpTotal()+' 个知识点。</p>';
+ CHAPTERS.forEach(function(c){
+  var done=KP[c.ch].filter(function(k,i){return store.check[c.ch+"_"+i];}).length;
+  html+='<div class="card"><h2>'+esc(chName(c.ch))+'<span class="sub">'+done+" / "+KP[c.ch].length+' 已打卡</span></h2>'+
+   '<div class="bar"><i style="width:'+Math.round(done/KP[c.ch].length*100)+'%"></i></div>'+
+   KP[c.ch].map(function(k,i){
+    var key=c.ch+"_"+i;var on=!!store.check[key];
+    return '<div class="kp-row"><div class="kp-main"><b>'+esc(k[0])+'</b><p>'+esc(k[1])+'</p></div>'+
+     '<button class="fav-btn'+(store.favKp.indexOf(key)>=0?" on":"")+'" data-favkp="'+key+'" aria-label="收藏知识点">'+
+     (store.favKp.indexOf(key)>=0?"★":"☆")+'</button>'+
+     '<button class="check-btn'+(on?" done":"")+'" data-check="'+key+'">'+(on?"已打卡 ✓":"打卡")+'</button></div>';
+   }).join("")+'</div>';
+ });
+ box.innerHTML=html;bindMineBack();
+ var btns=box.querySelectorAll("[data-check]");
+ for(var i=0;i<btns.length;i++)btns[i].onclick=function(){
+  var key=this.getAttribute("data-check");
+  if(store.check[key])delete store.check[key];
+  else{store.check[key]=1;markDay();toast("打卡成功");}
+  saveAll();renderCheck(box);};
+ var favs=box.querySelectorAll("[data-favkp]");
+ for(var j=0;j<favs.length;j++)favs[j].onclick=function(){
+  var key=this.getAttribute("data-favkp");var idx=store.favKp.indexOf(key);
+  if(idx>=0)store.favKp.splice(idx,1);else{store.favKp.push(key);toast("已收藏知识点");}
+  saveAll();renderCheck(box);};
+}
+/* ---- 收藏 ---- */
+function renderFav(box){
+ var qs=store.fav.map(findQ).filter(Boolean);
+ var kps=store.favKp.map(function(key){
+  var p=key.split("_");var ch=parseInt(p[0],10),idx=parseInt(p[1],10);
+  return KP[ch]&&KP[ch][idx]?{ch:ch,name:KP[ch][idx][0],def:KP[ch][idx][1],key:key}:null;}).filter(Boolean);
+ var html=mineHead("我的收藏");
+ if(!qs.length&&!kps.length){
+  html+='<div class="card"><div class="empty"><div class="big">还没有收藏</div>做题时点右上角的 ☆，难记的题和知识点就收在这里。</div></div>';
+ }else{
+  if(qs.length)html+='<div class="card"><h2>收藏的题目<span class="sub">'+qs.length+' 道</span></h2>'+
+   '<div class="btn-row" style="margin:0 0 6px"><button class="btn block" id="fav-practice">练收藏题</button></div>'+
+   qs.map(function(q){
+    return '<div class="list-item"><div class="q">'+esc(q.q)+'</div>'+
+     '<div class="meta">'+(TYPE_NAME[q.t]||"选择")+" · "+esc(q.auto?"自动生成":chName(q.ch))+'</div>'+
+     '<div class="acts"><button class="mini-btn" data-show="'+q.uid+'">看答案</button>'+
+     '<button class="mini-btn" data-unfav="'+q.uid+'">取消收藏</button></div>'+
+     '<div class="meta" id="ans-'+q.uid+'" style="display:none;margin-top:8px">正确答案：<b>'+esc(q.a)+'</b><br>'+esc(q.e)+'</div></div>';
+   }).join("")+'</div>';
+  if(kps.length)html+='<div class="card"><h2>收藏的知识点<span class="sub">'+kps.length+' 个</span></h2>'+
+   kps.map(function(k){
+    return '<div class="kp-row"><div class="kp-main"><b>'+esc(k.name)+'</b><p>'+esc(k.def)+'</p>'+
+     '<p>'+esc(chName(k.ch))+'</p></div>'+
+     '<button class="mini-btn" data-unfavkp="'+k.key+'">取消收藏</button></div>';
+   }).join("")+'</div>';
+ }
+ box.innerHTML=html;bindMineBack();
+ var fp=document.getElementById("fav-practice");
+ if(fp)fp.onclick=function(){
+  startSession({list:shuffle(qs),containerId:"view-mine",title:"收藏题练习",
+   onDone:function(){renderFav(box);}});window.scrollTo(0,0);};
+ var s=box.querySelectorAll("[data-show]");
+ for(var i=0;i<s.length;i++)s[i].onclick=function(){
+  var el=box.querySelector('[id="ans-'+this.getAttribute("data-show")+'"]');
+  el.style.display=(el.style.display==="none")?"block":"none";};
+ var u=box.querySelectorAll("[data-unfav]");
+ for(var j=0;j<u.length;j++)u[j].onclick=function(){toggleFav(this.getAttribute("data-unfav"));renderFav(box);};
+ var uk=box.querySelectorAll("[data-unfavkp]");
+ for(var k=0;k<uk.length;k++)uk[k].onclick=function(){
+  var idx=store.favKp.indexOf(this.getAttribute("data-unfavkp"));
+  if(idx>=0)store.favKp.splice(idx,1);saveAll();renderFav(box);};
+}
+/* ---- 统计 ---- */
+function renderStats(box){
+ var acc=store.stats.total?Math.round(store.stats.correct/store.stats.total*100):0;
+ var html=mineHead("学习统计")+
+  '<div class="stats"><div class="stat"><div class="num">'+store.stats.total+'</div><div class="lab">总答题</div></div>'+
+  '<div class="stat"><div class="num">'+(store.stats.total?acc+"<em>%</em>":"—")+'</div><div class="lab">正确率</div></div>'+
+  '<div class="stat"><div class="num">'+store.days.length+'<em> 天</em></div><div class="lab">累计打卡</div></div></div>'+
+  '<div class="card"><h2>各章节进度与正确率</h2>'+
+  CHAPTERS.map(function(c){
+   var p=chapterProgress(c.ch);var s=store.stats.byCh[String(c.ch)];
+   var a=s&&s.total?Math.round(s.correct/s.total*100)+"%（"+s.correct+"/"+s.total+"）":"还没练";
+   return '<div class="list-item"><div class="q"><b>'+esc(chName(c.ch))+'</b></div>'+
+    '<div class="bar"><i style="width:'+p.pct+'%"></i></div>'+
+    '<div class="meta">已做 '+p.done+" / "+p.total+" 题（"+p.pct+"%）· 正确率 "+a+'</div></div>';
+  }).join("")+
+  (store.auto.length?'<div class="list-item"><div class="q"><b>自动生成题库</b></div><div class="meta">共 '+store.auto.length+' 题'+
+   (store.stats.byCh.auto?(" · 已答 "+store.stats.byCh.auto.total+" 题 · 正确率 "+
+    Math.round(store.stats.byCh.auto.correct/store.stats.byCh.auto.total*100)+"%"):" · 还没练")+'</div></div>':"")+
+  '</div>';
+ box.innerHTML=html;bindMineBack();
+}
+/* ---- 搜索 ---- */
+function renderSearch(box){
+ box.innerHTML=mineHead("搜索")+
+  '<p class="sec-sub">输入关键词，搜知识点和题目（题干、答案、解析都搜）。</p>'+
+  '<input class="search-input" id="search-input" type="search" placeholder="比如：移情、崇高、鲍姆嘉通" autocomplete="off">'+
+  '<div id="search-results"></div>';
+ bindMineBack();
+ var inp=document.getElementById("search-input");inp.focus();
+ inp.oninput=function(){doSearch(inp.value.trim());};
+}
+function doSearch(kw){
+ var box=document.getElementById("search-results");if(!box)return;
+ if(!kw){box.innerHTML="";return;}
+ var kpHits=[];
+ CHAPTERS.forEach(function(c){KP[c.ch].forEach(function(k){
+  if(k[0].indexOf(kw)>=0||k[1].indexOf(kw)>=0)kpHits.push({ch:c.ch,name:k[0],def:k[1]});});});
+ var qHits=allQuestions().concat(SCENES).filter(function(q){
+  return q.q.indexOf(kw)>=0||q.a.indexOf(kw)>=0||(q.e||"").indexOf(kw)>=0||(q.kp||"").indexOf(kw)>=0;});
+ var html="";
+ if(kpHits.length)html+='<div class="card"><h2>知识点<span class="sub">'+kpHits.length+' 个</span></h2>'+
+  kpHits.map(function(k){return '<div class="kp-row"><div class="kp-main"><b>'+esc(k.name)+'</b><p>'+esc(k.def)+'</p><p>'+esc(chName(k.ch))+'</p></div></div>';}).join("")+'</div>';
+ if(qHits.length)html+='<div class="card"><h2>题目<span class="sub">'+qHits.length+' 道</span></h2>'+
+  qHits.slice(0,50).map(function(q){
+   return '<div class="list-item"><div class="q">'+esc(q.q)+'</div>'+
+    '<div class="meta">'+(TYPE_NAME[q.t]||"选择")+" · "+esc(q.auto?"自动生成":chName(q.ch))+(q.kp?" · "+esc(q.kp):"")+'</div>'+
+    '<div class="acts"><button class="mini-btn" data-show="'+q.uid+'">看答案</button></div>'+
+    '<div class="meta" id="ans-'+q.uid+'" style="display:none;margin-top:8px">正确答案：<b>'+esc(q.a)+'</b><br>'+esc(q.e)+'</div></div>';
+  }).join("")+(qHits.length>50?'<p class="note">只显示前 50 道，换个更具体的关键词试试。</p>':"")+'</div>';
+ if(!kpHits.length&&!qHits.length)
+  html='<div class="card"><div class="empty">没搜到「'+esc(kw)+'」，换个关键词试试。</div></div>';
+ box.innerHTML=html;
+ var s=box.querySelectorAll("[data-show]");
+ for(var i=0;i<s.length;i++)s[i].onclick=function(){
+  var el=box.querySelector('[id="ans-'+this.getAttribute("data-show")+'"]');
+  el.style.display=(el.style.display==="none")?"block":"none";};
+}
+/* ============ 上传文档 → 自动生成题库（纯前端，无外部库） ============ */
+function triggerUpload(){document.getElementById("file-input").click();}
+function renderUploadPage(box){
+ var html=mineHead("上传与自动题库")+
+  '<div class="card"><h2>上传新文档</h2>'+
+  '<p class="note">支持 .txt / .md / .docx。文件只在本机浏览器里解析，不走服务器。程序按标题和空行切分知识点，只用文档里的原句生成填空题（挖掉关键词）和选择题（用文档里的其他术语做干扰项），不编造内容。生成的题会标上「自动生成」，可以和内置题库一起练，也可以单独练。</p>'+
+  '<div class="btn-row"><button class="btn block" id="upload-btn">选择文档上传</button></div></div>';
+ if(store.auto.length){
+  html+='<div class="card"><h2>自动生成题库<span class="sub">'+store.auto.length+' 题</span></h2>'+
+   '<p class="note">来源：'+esc(store.autoMeta?store.autoMeta.name:"")+
+   (store.autoMeta&&store.autoMeta.date?" · "+esc(store.autoMeta.date):"")+
+   '。再次上传新文档会替换这套题库。</p>'+
+   '<div class="btn-row"><button class="btn" id="auto-alone">单独练</button>'+
+   '<button class="btn ghost" id="auto-together">和内置一起练</button></div>'+
+   '<div class="btn-row"><button class="btn plain" id="auto-del">删除自动题库</button></div></div>';
+ }
+ box.innerHTML=html;bindMineBack();
+ document.getElementById("upload-btn").onclick=triggerUpload;
+ var a=document.getElementById("auto-alone");
+ if(a)a.onclick=function(){practiceSel={src:"auto",ch:"all",type:"all"};go("practice");startPractice();};
+ var t=document.getElementById("auto-together");
+ if(t)t.onclick=function(){practiceSel={src:"all",ch:"all",type:"all"};go("practice");startPractice();};
+ var d=document.getElementById("auto-del");
+ if(d)d.onclick=function(){deleteAuto();renderUploadPage(box);};
+}
+function deleteAuto(){
+ var autoUids={};store.auto.forEach(function(q){autoUids[q.uid]=1;});
+ store.wrong=store.wrong.filter(function(u){return !autoUids[u];});
+ store.fav=store.fav.filter(function(u){return !autoUids[u];});
+ store.auto=[];store.autoMeta=null;saveAll();renderTabbar();toast("自动题库已删除");
+}
+function handleFile(file){
+ if(!file)return;
+ var name=file.name||"";
+ var ext=name.split(".").pop().toLowerCase();
+ toast("正在解析文档…");
+ var p;
+ if(ext==="docx")p=file.arrayBuffer().then(docxToText);
+ else if(ext==="txt"||ext==="md")p=file.text();
+ else{toast("只支持 .txt / .md / .docx 文件");return;}
+ p.then(function(text){
+  var qs=generateQuestions(text,name);
+  if(qs.length<3){toast("文档内容太少，没能生成足够的题，换一份内容更完整的文档试试");return;}
+  deleteAutoSilent();
+  store.auto=qs;
+  store.autoMeta={name:name,date:todayStr()};
+  saveAll();renderTabbar();
+  toast("已生成 "+qs.length+" 道自动题库题目");
+  if(curTab==="mine")renderMineSub("upload");
+  else if(curTab==="home")renderHome();
+ }).catch(function(err){
+  toast("解析失败："+(err&&err.message?err.message:"文件可能已损坏，换个文件试试"));
+ });
+}
+function deleteAutoSilent(){
+ var autoUids={};store.auto.forEach(function(q){autoUids[q.uid]=1;});
+ store.wrong=store.wrong.filter(function(u){return !autoUids[u];});
+ store.fav=store.fav.filter(function(u){return !autoUids[u];});
+ store.auto=[];store.autoMeta=null;
+}
+/* ---- 最小 ZIP 读取 + DecompressionStream 解 docx ---- */
+function docxToText(buf){
+ var bytes=new Uint8Array(buf);
+ var dv=new DataView(buf);
+ var eocd=-1;
+ for(var i=bytes.length-22;i>=0&&i>bytes.length-22-65536;i--){
+  if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}}
+ if(eocd<0)throw new Error("不是有效的 docx 文件");
+ var count=dv.getUint16(eocd+10,true);
+ var cdOffset=dv.getUint32(eocd+16,true);
+ var pos=cdOffset,target=null;
+ var dec=new TextDecoder("utf-8");
+ for(var n=0;n<count;n++){
+  if(dv.getUint32(pos,true)!==0x02014b50)break;
+  var method=dv.getUint16(pos+10,true);
+  var compSize=dv.getUint32(pos+20,true);
+  var nameLen=dv.getUint16(pos+28,true);
+  var extraLen=dv.getUint16(pos+30,true);
+  var commentLen=dv.getUint16(pos+32,true);
+  var localOffset=dv.getUint32(pos+42,true);
+  var fname=dec.decode(bytes.subarray(pos+46,pos+46+nameLen));
+  if(fname==="word/document.xml")target={method:method,compSize:compSize,localOffset:localOffset};
+  pos+=46+nameLen+extraLen+commentLen;
+ }
+ if(!target)throw new Error("docx 里没找到正文（word/document.xml）");
+ var lp=target.localOffset;
+ if(dv.getUint32(lp,true)!==0x04034b50)throw new Error("docx 结构异常");
+ var lNameLen=dv.getUint16(lp+26,true);
+ var lExtraLen=dv.getUint16(lp+28,true);
+ var dataStart=lp+30+lNameLen+lExtraLen;
+ var comp=bytes.subarray(dataStart,dataStart+target.compSize);
+ var xmlPromise;
+ if(target.method===0){
+  xmlPromise=Promise.resolve(dec.decode(comp));
+ }else if(target.method===8){
+  if(typeof DecompressionStream==="undefined")
+   throw new Error("当前浏览器不支持解压 docx，请换用新版浏览器，或把文档另存为 .txt 再上传");
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  xmlPromise=new Response(stream).text();
+ }else{
+  throw new Error("docx 使用了不支持的压缩方式");
+ }
+ return xmlPromise.then(xmlToText);
+}
+function xmlToText(xml){
+ var s=String(xml)
+  .replace(/<\/w:p>/g,"\n")
+  .replace(/<w:tab[^>]*\/>/g," ")
+  .replace(/<w:br[^>]*\/>/g,"\n")
+  .replace(/<[^>]+>/g,"");
+ var ta=document.createElement("textarea");ta.innerHTML=s;
+ return ta.value;
+}
+/* ---- 按文档原句生成填空 / 选择题 ---- */
+function generateQuestions(text,sourceName){
+ var rawLines=String(text||"").replace(/\r\n?/g,"\n").split("\n");
+ var heading="";var sentences=[];var terms={};
+ function addTerm(t){t=String(t||"").trim();if(t.length>=2&&t.length<=12)terms[t]=1;}
+ rawLines.forEach(function(line){
+  var t=line.trim();if(!t)return;
+  var hm=t.match(/^#{1,6}\s*(.+)$/);
+  var isHeading=!!hm||/^第[一二三四五六七八九十百\d]+[章节篇讲]/.test(t)||
+   (t.length<=18&&/[：:]$/.test(t));
+  if(isHeading){heading=(hm?hm[1]:t).replace(/[：:]$/,"").trim();addTerm(heading);return;}
+  var clean=t.replace(/\*\*([^*]+)\*\*/g,function(m,g){addTerm(g);return g;})
+             .replace(/^[-*•·]\s*/,"").replace(/^\d+[.、)]\s*/,"");
+  var quoted=clean.match(/[“《]([^”》]{2,12})[”》]/g);
+  if(quoted)quoted.forEach(function(m){addTerm(m.slice(1,-1));});
+  clean.split(/[。！？；;]/).forEach(function(sen){
+   sen=sen.trim();
+   if(sen.length>=12&&sen.length<=90)sentences.push({text:sen,heading:heading});
+  });
+ });
+ var termList=Object.keys(terms);
+ function pickCandidate(sen){
+  var inSen=termList.filter(function(t){return sen.indexOf(t)>=0;})
+   .sort(function(a,b){return b.length-a.length;});
+  if(inSen.length)return inSen[0];
+  var segs=sen.split(/[，、：:,]/).map(function(x){return x.trim();})
+   .filter(function(x){return x.length>=4&&x.length<=7;})
+   .sort(function(a,b){return b.length-a.length;});
+  if(segs.length)return segs[0];
+  var parts=sen.split(/(?:是指|指的是|就是|称为|叫做|是|为|的|了|在|和|与|及|而|并|把|被|对|从|向|由)/)
+   .map(function(x){return x.replace(/[，、：:“”《》]/g,"").trim();})
+   .filter(function(x){return x.length>=3&&x.length<=6&&
+    !/^(这个|一种|一个|我们|他们|因此|所以|但是|而且|如果|因为|可以|没有|进行|通过|对于|关于)/.test(x);})
+   .sort(function(a,b){return b.length-a.length;});
+  return parts.length?parts[0]:null;
+ }
+ var items=[];var seen={};
+ sentences.forEach(function(item){
+  var cand=pickCandidate(item.text);
+  if(!cand||item.text.indexOf(cand)<0)return;
+  var blanked=item.text.replace(cand,"____");
+  if(seen[blanked])return;seen[blanked]=1;
+  items.push({sen:item.text,heading:item.heading,cand:cand,blanked:blanked});
+ });
+ var pool={};termList.forEach(function(t){pool[t]=1;});
+ items.forEach(function(it){pool[it.cand]=1;});
+ var poolList=Object.keys(pool);
+ var qs=[];var stamp=Date.now();
+ items.slice(0,120).forEach(function(it){
+  var kp=it.heading||it.cand;
+  var distractors=shuffle(poolList.filter(function(t){return t!==it.cand;}));
+  if(qs.length%2===1&&distractors.length>=3){
+   var opts=shuffle([it.cand].concat(distractors.slice(0,3)));
+   qs.push({uid:"a"+stamp+"_"+qs.length,id:stamp+qs.length,ch:-1,t:"mcq",auto:true,
+    kp:kp,q:"下列哪项填入横线最合适？"+it.blanked+"。",o:opts,a:it.cand,
+    e:"文档原句："+it.sen+"。"});
+  }else{
+   qs.push({uid:"a"+stamp+"_"+qs.length,id:stamp+qs.length,ch:-1,t:"fill",auto:true,
+    kp:kp,q:it.blanked+"。",a:it.cand,e:"文档原句："+it.sen+"。"});
+  }
+ });
+ return qs;
+}
+/* ============ 启动 ============ */
+document.getElementById("file-input").addEventListener("change",function(){
+ var f=this.files&&this.files[0];this.value="";handleFile(f);});
+renderTabbar();
+renderHome();
+</script>
+</body>
+</html>
