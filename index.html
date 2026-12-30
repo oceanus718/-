@@ -112,6 +112,7 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .kp-main{flex:1;min-width:0}
 .kp-main b{font-size:16px}
 .kp-main p{margin:2px 0 0;font-size:14px;color:var(--muted);line-height:1.55}
+.kp-imgwrap{margin-top:10px}.kp-img{max-width:100%;max-height:320px;border-radius:10px;display:block;margin:0 auto}.kp-cap{font-size:12px;color:var(--muted);text-align:center;line-height:1.5;margin:6px 0 2px}
 .check-btn{flex:none;border:1px solid var(--red);color:var(--red);border-radius:999px;padding:9px 16px;min-height:40px;font-size:14px;background:#fff}
 .check-btn.done{background:var(--red);color:#fff}
 .flash{perspective:1200px;margin-top:16px}
@@ -183,7 +184,8 @@ var CHAPTERS=[
  {ch:9,no:"第九章",name:"悲剧与喜剧"},
  {ch:10,no:"第十章",name:"丑"},
  {ch:11,no:"小说戏曲篇",name:"（一）"},
- {ch:12,no:"小说戏曲篇",name:"（二）"}
+ {ch:12,no:"小说戏曲篇",name:"（二）"},
+ {ch:13,no:"第十一章",name:"美育"}
 ];
 function chName(ch){for(var i=0;i<CHAPTERS.length;i++)if(CHAPTERS[i].ch===ch)return CHAPTERS[i].no?CHAPTERS[i].no+" · "+CHAPTERS[i].name:CHAPTERS[i].name;return "自动生成题库";}
 function chTitle(c){return c.no?c.no+" "+c.name:c.name;}
@@ -252,9 +254,19 @@ var KP={
 ["“三言二拍”","明代后期拟话本小说集的合称"],
 ["“一人永占”","李玉四部传奇的合称，又称“一笠庵四种曲”"],
 ["《聊斋志异》","清代蒲松龄的文言短篇小说集"],
-["晚清四大谴责小说","《官场现形记》《二十年目睹之怪现状》《老残游记》《孽海花》"]]
+["晚清四大谴责小说","《官场现形记》《二十年目睹之怪现状》《老残游记》《孽海花》"]],
+13:[["美育","以审美活动（包括艺术活动）为主要方式与手段的教育活动，又是教育形态的审美活动"],
+["《掷铁饼者》","希腊雕刻家米隆的作品，赞美了人体的美和运动所饱含的生命力","discobolus","米隆《掷铁饼者》罗马大理石复制品，现藏罗马国立博物馆：赞美人体的美和运动所饱含的生命力。图片：Wikimedia Commons，公共领域。"],
+["《美育书简》","席勒著，“第一部美育的宣言书”，正式提出了“美育”概念","schiller","德国哲学家席勒（1759—1805），安东·格拉夫绘。席勒吸收并改造康德的思想，写成《美育书简》，正式提出“美育”概念。图片：Wikimedia Commons，公共领域。"],
+["趣味教育","梁启超首次在中国提出的概念，近代中国美育思想的开启者","liang","梁启超（1873—1929），中国最早引进西方美学并把它与中国传统美学思想结合起来的尝试者，首次在中国提出“趣味教育”。图片：Wikimedia Commons，公共领域。"],
+["以美育代宗教","蔡元培美育思想中最为突出的学说"],
+["美感教育","朱光潜明确提出：美感教育是一种情感教育"],
+["美育的特性","形象教育、情感教育、快乐的教育"],
+["美育的功能","培养审美能力、陶冶性情、完善人格、树立正确的审美观"],
+["美育的途径","审美理论学习、艺术陶冶、自然欣赏、人际交往"],
+["感性完善","美育直接作用于发展人的感性，成为人的全面发展不可缺少的关键环节"]]
 };
-/* ============ 内置题库（112道，逐字按文档） ============ */
+/* ============ 内置题库（美学原理 112 道 + 中国古代文学 II 107 道 + 美育 17 道，逐字按文档） ============ */
 var QUESTIONS=[
 {"id":1,"ch":0,"t":"fill","kp":"美学定义","q":"美学是一门在现代化进程中从____分化出来的人文学科。","a":"哲学","e":"美学是一门在现代化进程中从哲学分化出来的人文学科。"},
 {"id":2,"ch":0,"t":"fill","kp":"鲍姆嘉通","q":"鲍姆嘉通于____年出版《埃斯特惕卡》，首次使用“Aesthetica”这一术语。","a":"1750","e":"鲍姆嘉通（美学之父）1750年出版《埃斯特惕卡》首次使用“Aesthetica”这一术语。"},
@@ -1850,7 +1862,207 @@ var QUESTIONS=[
   "q": "【论述】结合作品分析《桃花扇》的思想意义和高超的结构艺术。",
   "a": "（1）《桃花扇》剧作通过复社名士侯方域与秦淮名妓李香君的爱情故事反映了南明王朝覆灭的历史，侯李爱情从一开始就染上了政治色彩，随着南明政治风云变幻而曲折不断，最终以悲剧告终。《桃花扇》以勇敢的写实精神，将爱情置于残酷的政治斗争和不以个人意志为转移的历史变迁之中，体现了“借离合之情，写兴亡之感”的创作主旨，引发人们在进行历史审视的同时，对现实和未来产生深沉的思考。这正是《桃花扇》深厚的思想价值所在，也是它产生隽永的艺术魅力的重要原因。（2）《桃花扇》体现了高超的结构艺术：它把剧中男女主人公及其他人物分成左、右、奇、偶、总五种，紧紧围绕“借离合之情，写兴亡之感”的主题，以侯李爱情纠葛为中心线索，让剧中人物的位置各得其所，有条不紊，做到了“明如鉴、平如衡”。离合之情由兴亡所致，兴亡之感由离合所生，环扣得十分巧妙。特别是侯李二人的定情信物——一柄宫扇，在塑造人物和推动剧情发展上起了重要的点睛作用。宫扇的出现，表明侯、李爱情的产生；美人鲜血染成的桃花，象征他们爱情的忠贞和曲折；最后桃花扇揉碎于斋坛之下，说明他们的爱情以悲剧告终，所有一切都与特定的政治形势紧密相关。这种艺术结构正如作者所说：“桃花扇譬则珠也，作《桃花扇》之笔譬则龙也。穿云入雾或正或侧，而龙睛龙爪，总不离乎珠”。（3）《桃花扇》的深刻，在于不把兴亡写成英雄霸业，而以儿女情事映照历史浮沉。人物、道具与历史线索三位一体，使一部传奇兼具史笔与诗情；作者把个人情感的起落嵌进南明败亡的大势之中，小中见大，这正是它高出一般离合悲欢之作的地方。",
   "e": "文档原话，见参考答案。"
- }
+ },
+{
+ "id": 1108,
+ "uid": "c108",
+ "ch": 13,
+ "t": "fill",
+ "kp": "寓教于乐",
+ "q": "古罗马诗人贺拉斯第一个提出了“____”的思想。",
+ "a": "寓教于乐",
+ "e": "古罗马诗人贺拉斯第一个提出了“寓教于乐”的思想。"
+},
+{
+ "id": 1109,
+ "uid": "c109",
+ "ch": 13,
+ "t": "fill",
+ "kp": "席勒",
+ "q": "德国哲学家____吸收并改造了康德的思想，写成《美育书简》，正式提出了“美育”概念。",
+ "a": "席勒",
+ "e": "德国哲学家席勒吸收并改造了康德的思想，写成《美育书简》，正式提出了“美育”概念。"
+},
+{
+ "id": 1110,
+ "uid": "c110",
+ "ch": 13,
+ "t": "fill",
+ "kp": "趣味教育",
+ "q": "梁启超首次在中国提出了“____”的概念。",
+ "a": "趣味教育",
+ "e": "梁启超首次在中国提出了“趣味教育”的概念。"
+},
+{
+ "id": 1111,
+ "uid": "c111",
+ "ch": 13,
+ "t": "fill",
+ "kp": "王国维",
+ "q": "____第一个提出要把美育列入教育方针。",
+ "a": "王国维",
+ "e": "王国维第一个提出要把美育列入教育方针。"
+},
+{
+ "id": 1112,
+ "uid": "c112",
+ "ch": 13,
+ "t": "fill",
+ "kp": "以美育代宗教",
+ "q": "蔡元培提出了“____”的学说，这是他美育思想中最为突出的内容。",
+ "a": "以美育代宗教",
+ "e": "蔡元培美育思想中最为突出的，是他提出了“以美育代宗教”的学说。"
+},
+{
+ "id": 1113,
+ "uid": "c113",
+ "ch": 13,
+ "t": "fill",
+ "kp": "美感教育",
+ "q": "朱光潜明确提出：“____是一种情感教育”。",
+ "a": "美感教育",
+ "e": "朱光潜明确提出：“美感教育是一种情感教育”。"
+},
+{
+ "id": 1114,
+ "uid": "c114",
+ "ch": 13,
+ "t": "fill",
+ "kp": "美育的特性",
+ "q": "从施教手段来看，美育是一种____教育，总是通过一定的媒介来施行。",
+ "a": "形象",
+ "e": "从施教手段来看，美育是一种形象教育，总是通过一定的媒介来施行。"
+},
+{
+ "id": 1115,
+ "uid": "c115",
+ "ch": 13,
+ "t": "fill",
+ "kp": "马卡连柯",
+ "q": "前苏联美育理论的代表人物是____和苏霍姆林斯基。",
+ "a": "马卡连柯",
+ "e": "前苏联美育理论的代表人物是马卡连柯和苏霍姆林斯基。"
+},
+{
+ "id": 1116,
+ "uid": "c116",
+ "ch": 13,
+ "t": "mcq",
+ "kp": "美育的特性",
+ "q": "从受教者产生的受教效果来看，美育是一种____的教育。",
+ "a": "快乐",
+ "e": "从受教者产生的受教效果来看，美育是一种快乐的教育。",
+ "o": [
+  "形象",
+  "情感",
+  "快乐",
+  "理性"
+ ]
+},
+{
+ "id": 1117,
+ "uid": "c117",
+ "ch": 13,
+ "t": "mcq",
+ "kp": "美育的途径",
+ "q": "美育的途径包括以下几项？",
+ "a": "四项",
+ "e": "美育的途径包括审美理论学习、艺术陶冶、自然欣赏、人际交往四项。",
+ "o": [
+  "两项",
+  "三项",
+  "四项",
+  "五项"
+ ]
+},
+{
+ "id": 1118,
+ "uid": "c118",
+ "ch": 13,
+ "t": "mcq",
+ "kp": "王统照",
+ "q": "“使人生达到完美完善之地”是哪位学者对美育的理解？",
+ "a": "王统照",
+ "e": "王统照认为美育是“使人生达到完美完善之地”的一种教育。",
+ "o": [
+  "王统照",
+  "郭沫若",
+  "吕澂",
+  "丰子恺"
+ ]
+},
+{
+ "id": 1119,
+ "uid": "c119",
+ "ch": 13,
+ "t": "mcq",
+ "kp": "蔡元培",
+ "q": "近代中国美育思想的集大成者是谁？",
+ "a": "蔡元培",
+ "e": "蔡元培对美育思想作了更为系统的阐发，是近代中国美育思想的集大成者。",
+ "o": [
+  "梁启超",
+  "王国维",
+  "蔡元培",
+  "鲁迅"
+ ]
+},
+{
+ "id": 1120,
+ "uid": "c120",
+ "ch": 13,
+ "t": "mcq",
+ "kp": "《美育书简》",
+ "q": "席勒的《美育书简》被称为什么？",
+ "a": "第一部美育的宣言书",
+ "e": "席勒写成《美育书简》（“第一部美育的宣言书”），正式提出了“美育”概念。",
+ "o": [
+  "第一部美育的宣言书",
+  "美学之父的代表作",
+  "趣味教育的开端",
+  "以美育代宗教的纲领"
+ ]
+},
+{
+ "id": 1121,
+ "uid": "c121",
+ "ch": 13,
+ "t": "subj",
+ "kp": "名词解释",
+ "q": "【名词解释】美育",
+ "a": "美育是指一种以审美活动（包括艺术活动）为主要方式与手段的教育活动，但同时又是教育形态的审美活动。",
+ "e": "文档原话，见参考答案。"
+},
+{
+ "id": 1122,
+ "uid": "c122",
+ "ch": 13,
+ "t": "subj",
+ "kp": "简答题",
+ "q": "【简答】美育的特性是什么？",
+ "a": "（1）从施教手段来看，美育是一种形象教育，总是通过一定的媒介来施行，而作为这种媒介，必定是审美对象。（2）从受教者的受教方式来看，美育是一种情感教育，要激发起受教育者感情的活动，并通过情感的体验作用于他们的心灵。（3）从受教者产生的受教效果来看，美育是一种快乐的教育。",
+ "e": "文档原话，见参考答案。"
+},
+{
+ "id": 1123,
+ "uid": "c123",
+ "ch": 13,
+ "t": "subj",
+ "kp": "简答题",
+ "q": "【简答】美育有哪些功能？",
+ "a": "（一）培养审美能力：人的审美能力不是天生的，是后天教育的结果，美育可以直接训练感官、感知能力，在这个基础上提高想象力和理解力，健全审美心理结构，全面培养审美能力。（二）陶冶性情：美育是一种情感的教育，让人进入审美活动之中，在对审美对象的感知与体验中获得愉快的感受，对人的性情起作用。（三）完善人格：性情的陶冶最后直指人格的完善，审美教育的作用主要表现在个体审美心理结构的塑造方面。（四）树立正确的审美观：通过对审美活动的引导，帮助人们树立正确、健康的审美观，建立科学的、客观的审美标准。",
+ "e": "文档原话，见参考答案。"
+},
+{
+ "id": 1124,
+ "uid": "c124",
+ "ch": 13,
+ "t": "subj",
+ "kp": "简答题",
+ "q": "【简答】美育的途径有哪些？",
+ "a": "（一）审美理论学习：包括美学基础理论、艺术理论与艺术史、其他审美常识三方面内容。（二）艺术陶冶：美育是践履性极强的活动，艺术陶冶是最主要的一种，对艺术作品的欣赏可以对人进行全方位的美育。（三）自然欣赏：自然美是指千差万别的自然景象、自然风光，是指作为人的审美对象的自然。（四）人际交往：包括形体容貌、姿态动作、表情、服饰装扮、礼节、言谈等方面。",
+ "e": "文档原话，见参考答案。"
+}
 ];
 /* ============ 情景题库（10道） ============ */
 var SCENES=[
@@ -1892,7 +2104,7 @@ function saveAll(){lsSet("stats",store.stats);lsSet("done",store.done);lsSet("wr
  lsSet("fav",store.fav);lsSet("favKp",store.favKp);lsSet("check",store.check);lsSet("days",store.days);
  lsSet("auto",store.auto);lsSet("autoMeta",store.autoMeta);}
 var COURSES=[
- {id:"aes",prefix:"aesthetics",name:"美学原理",sub:"绪论～第十章",chs:[0,1,2,3,4,5,6,7,8,9,10]},
+ {id:"aes",prefix:"aesthetics",name:"美学原理",sub:"绪论～第十一章",chs:[0,1,2,3,4,5,6,7,8,9,10,13]},
  {id:"anc",prefix:"ancientlit2",name:"中国古代文学 II",sub:"小说戏曲篇（一）（二）",chs:[11,12]}
 ];
 function curCourseObj(){return COURSES.filter(function(c){return c.id===curCourse;})[0];}
@@ -2330,10 +2542,24 @@ function startScene(){
   onDone:function(){startScene();}});
  window.scrollTo(0,0);
 }
+function kpImgHtml(img,cap){
+ return '<div class="kp-imgwrap"><img class="kp-img" data-b64src="img/'+img+'.b64" alt="'+esc(cap||img)+'">'+(cap?'<p class="kp-cap">'+esc(cap)+'</p>':'')+'</div>';
+}
+function loadKpImgs(root){
+ (root||document).querySelectorAll('img[data-b64src]').forEach(function(im){
+  var u=im.getAttribute('data-b64src');
+  fetch(new URL(u,document.baseURI)).then(function(r){if(!r.ok)throw new Error('img load fail');return r.text();}).then(function(t){
+   var bin=atob(t.replace(/\s/g,''));
+   var arr=new Uint8Array(bin.length);
+   for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+   im.src=URL.createObjectURL(new Blob([arr],{type:'image/jpeg'}));
+  }).catch(function(){var w=im.parentNode;if(w)w.style.display='none';});
+ });
+}
 function allKpCards(){
  var cards=[];
  courseChapters().forEach(function(c){KP[c.ch].forEach(function(k,i){
-  cards.push({ch:c.ch,idx:i,name:k[0],def:k[1]});});});
+  cards.push({ch:c.ch,idx:i,name:k[0],def:k[1],img:k[2]||"",cap:k[3]||""});});});
  return cards;
 }
 function startFlash(){
@@ -2362,11 +2588,12 @@ function renderFlash(){
    '<div class="flash-face"><div class="ch-lab">'+esc(chName(c.ch))+'</div>'+
     '<div class="term">'+esc(c.name)+'</div><div class="hint">先自己想释义，再点卡片看背面</div></div>'+
    '<div class="flash-face flash-back"><div class="ch-lab">'+esc(c.name)+'</div>'+
-    '<div class="def">'+esc(c.def)+'</div><div class="hint">文档原话释义</div></div>'+
+    '<div class="def">'+esc(c.def)+'</div>'+(c.img?kpImgHtml(c.img,c.cap):'')+'<div class="hint">文档原话释义</div></div>+'
   '</div></div>'+
   '<div class="btn-row"><button class="btn ghost" id="flash-no">不认识</button>'+
   '<button class="btn" id="flash-yes">认识</button></div>'+
   '<div class="btn-row"><button class="btn plain" id="flash-fav">'+(store.favKp.indexOf(kpKey)>=0?"★ 已收藏这个知识点":"☆ 收藏这个知识点")+'</button></div>';
+ loadKpImgs(body);
  var card=document.getElementById("flash-card");
  card.onclick=function(){card.classList.toggle("flipped");};
  document.getElementById("flash-yes").onclick=function(){flashKnown++;flashIdx++;markDay();saveAll();renderFlash();};
@@ -2422,13 +2649,13 @@ function renderCheck(box){
    '<div class="bar"><i style="width:'+Math.round(done/KP[c.ch].length*100)+'%"></i></div>'+
    KP[c.ch].map(function(k,i){
     var key=c.ch+"_"+i;var on=!!store.check[key];
-    return '<div class="kp-row"><div class="kp-main"><b>'+esc(k[0])+'</b><p>'+esc(k[1])+'</p></div>'+
+    return '<div class="kp-row"><div class="kp-main"><b>'+esc(k[0])+'</b><p>'+esc(k[1])+'</p>'+(k[2]?kpImgHtml(k[2],k[3]):'')+'</div>+'
      '<button class="fav-btn'+(store.favKp.indexOf(key)>=0?" on":"")+'" data-favkp="'+key+'" aria-label="收藏知识点">'+
      (store.favKp.indexOf(key)>=0?"★":"☆")+'</button>'+
      '<button class="check-btn'+(on?" done":"")+'" data-check="'+key+'">'+(on?"已打卡 ✓":"打卡")+'</button></div>';
    }).join("")+'</div>';
  });
- box.innerHTML=html;bindMineBack();
+ box.innerHTML=html;bindMineBack();loadKpImgs(box);
  var btns=box.querySelectorAll("[data-check]");
  for(var i=0;i<btns.length;i++)btns[i].onclick=function(){
   var key=this.getAttribute("data-check");
