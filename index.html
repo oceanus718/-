@@ -86,6 +86,13 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .opt.wrong{border-color:var(--red);background:var(--red-soft)}
 .opt.sel{border-color:var(--red);background:var(--red-soft)}
 .opt:disabled{color:var(--ink);opacity:1}
+.opt.hint-out{opacity:.45;text-decoration:line-through}
+.back-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted);min-height:34px}
+.hint-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+.hint-row .btn{flex:0 0 auto;padding:10px 18px}
+.hint-count{font-size:13px;color:var(--muted)}
+.hint-box{border:1px dashed #d8c9a3;background:#fdf8ec;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px;line-height:1.7}
+.hint-box b{color:#8a6d1b}
 .fill-input,.subj-input{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;
   padding:14px 16px;margin-top:14px;outline:none}
 .fill-input:focus,.subj-input:focus{border-color:var(--red)}
@@ -2274,9 +2281,58 @@ function renderHome(){
 /* session: {list, idx, correct, wrongList:[], containerId, title, onDone, allowRemoveWrong} */
 var session=null;
 function startSession(opts){
- session={list:opts.list,idx:0,correct:0,wrongList:[],containerId:opts.containerId,
-  title:opts.title||"",onDone:opts.onDone,allowRemoveWrong:!!opts.allowRemoveWrong,answered:false};
+ session={list:opts.list,idx:opts.startIdx||0,correct:0,wrongList:[],containerId:opts.containerId,
+  title:opts.title||"",onDone:opts.onDone,allowRemoveWrong:!!opts.allowRemoveWrong,answered:false,
+  hintLevel:0,hintFull:false,resumeKey:opts.resumeKey||"",onBack:opts.onBack||null};
  renderQuestion();
+}
+function saveResume(){if(session&&session.resumeKey){try{lsSet(session.resumeKey,session.idx);}catch(e){}}}
+/* ============ 答题提示（多点多给，最后给完整答案；看过完整答案才答的记没会） ============ */
+function hintIsFull(q,level){
+ if(level>=3)return true;
+ if(q.t==="fill"){var A=Array.isArray(q.a)?q.a:[q.a];return level===2&&String(A[0]).length<=2;}
+ return false;}
+function hintText(q,level){
+ var A=Array.isArray(q.a)?q.a:[q.a];
+ var first=String(A[0]);
+ if(q.t==="fill"){
+  if(level===1){
+   if(A.length>1)return "共 "+A.length+" 个空。第 1 个空共 "+first.length+" 字，首字是「"+first.charAt(0)+"」。";
+   return "答案共 "+first.length+" 字，首字是「"+first.charAt(0)+"」。";}
+  if(level===2){
+   if(first.length<=2)return "完整答案：<b>"+esc(ansText(q))+"</b>";
+   return "前两字是「"+first.slice(0,2)+"」，共 "+first.length+" 字。";}
+  return "完整答案：<b>"+esc(ansText(q))+"</b>";}
+ if(q.t==="mcq"||q.t==="multi"){
+  if(level===1){
+   var wrong=q.o.filter(function(o){return (q.t==="multi")?q.a.indexOf(o)<0:(o!==q.a);});
+   return "可以先排除「"+esc(wrong[0])+"」这个选项。";}
+  if(level===2){
+   return q.kp?("这道题考的是「"+esc(q.kp)+"」。"):("想想文档里这一节讲的核心观点。");}
+  return "正确答案：<b>"+esc(ansText(q))+"</b>";}
+ if(level===1){
+  return q.kp?("关键词："+esc(q.kp)+"。先按自己的话写，再对照参考答案。"):("先按自己的话写关键词，再对照参考答案。");}
+ if(level===2){
+  var a=String(q.a);
+  return "参考答案开头是：「"+esc(a.slice(0,Math.max(12,Math.floor(a.length/3))))+"…」";}
+ return "完整参考答案要点：<b>"+esc(String(q.a))+"</b>";}
+function showHint(q){
+ if(session.answered)return;
+ session.hintLevel=Math.min((session.hintLevel||0)+1,3);
+ var box=document.getElementById(session.containerId);
+ var hb=box.querySelector("#q-hint-btn"),hc=box.querySelector("#q-hint-count"),hd=box.querySelector("#q-hint");
+ var lvl=session.hintLevel;
+ if((q.t==="mcq"||q.t==="multi")&&lvl===1){
+  var opts=box.querySelectorAll(".opt");
+  for(var i=0;i<opts.length;i++){
+   var op=q.o[parseInt(opts[i].getAttribute("data-i"),10)];
+   var isRight=(q.t==="multi")?q.a.indexOf(op)>=0:(op===q.a);
+   if(!isRight){opts[i].classList.add("hint-out");opts[i].disabled=true;break;}}
+ }
+ if(hintIsFull(q,lvl)){session.hintFull=true;
+  if(hb){hb.disabled=true;hb.textContent="已给完整答案";}}
+ if(hc)hc.textContent="提示 "+lvl+" / 3";
+ if(hd)hd.innerHTML='<div class="hint-box"><b>💡 提示 '+lvl+'/3</b><div>'+hintText(q,lvl)+'</div></div>';
 }
 function qTags(q){
  var h='<span class="tag">'+(TYPE_NAME[q.t]||"选择")+'</span>';
@@ -2287,8 +2343,8 @@ function qTags(q){
 function renderQuestion(){
  var box=document.getElementById(session.containerId);
  if(session.idx>=session.list.length){renderSessionDone();return;}
- var q=session.list[session.idx];session.answered=false;
- var head='<div class="card"><div class="q-head">'+qTags(q)+
+ var q=session.list[session.idx];session.answered=false;session.hintLevel=0;session.hintFull=false;
+ var head='<div class="card"><div class="q-head"><button class="back-btn" id="q-back">‹ 返回</button>'+qTags(q)+
   '<span class="q-prog">'+(session.idx+1)+" / "+session.list.length+'</span>'+
   '<button class="fav-btn'+(isFav(q.uid)?" on":"")+'" id="q-fav" aria-label="收藏">'+(isFav(q.uid)?"★":"☆")+'</button></div>'+
   '<div class="bar" style="margin-top:10px"><i style="width:'+Math.round(session.idx/session.list.length*100)+'%"></i></div>'+
@@ -2310,7 +2366,11 @@ function renderQuestion(){
   body=q.o.map(function(op,i){
    return '<button class="opt" data-i="'+i+'"><span class="letter">'+"ABCD"[i]+'</span>'+esc(op)+'</button>';}).join("");
  }
- box.innerHTML=(session.title?'<div class="sec-title">'+esc(session.title)+'</div>':"")+head+body+'<div id="q-feedback"></div></div>';
+ box.innerHTML=(session.title?'<div class="sec-title">'+esc(session.title)+'</div>':"")+head+body+
+  '<div class="hint-row"><button class="btn ghost" id="q-hint-btn">💡 提示</button><span class="hint-count" id="q-hint-count"></span></div>'+
+  '<div id="q-hint"></div><div id="q-feedback"></div></div>';
+ box.querySelector("#q-back").onclick=function(){saveResume();if(session.onBack)session.onBack();else go("home");};
+ box.querySelector("#q-hint-btn").onclick=function(){showHint(q);};
  box.querySelector("#q-fav").onclick=function(){toggleFav(q.uid);
   this.classList.toggle("on",isFav(q.uid));this.textContent=isFav(q.uid)?"★":"☆";};
  if(q.t==="fill"){
@@ -2362,6 +2422,7 @@ function judge(q,ok,userAns){
  finishJudge(q,ok,userAns,true);
 }
 function finishJudge(q,ok,userAns,showFeedback){
+ if(session.hintFull)ok=false;
  if(ok)session.correct++;else session.wrongList.push(q);
  recordAnswer(q,ok);
  var box=document.getElementById(session.containerId);
@@ -2369,7 +2430,8 @@ function finishJudge(q,ok,userAns,showFeedback){
  var inWrong=store.wrong.indexOf(q.uid)>=0;
  var html="";
  if(showFeedback!==false||q.t!=="subj"){
-  html='<div class="feedback '+(ok?"ok":"no")+'"><div class="verdict">'+(ok?"答对了":"答错了")+'</div>'+
+  var verdict=session.hintFull?"看过完整提示，这道按没会记":(ok?"答对了":"答错了");
+  html='<div class="feedback '+(ok?"ok":"no")+'"><div class="verdict">'+verdict+'</div>'+
    (ok?"":'<div class="ans">正确答案：<b>'+esc(ansText(q))+'</b></div>')+
    '<div class="exp">'+esc(q.e)+'</div>'+
    (!ok?'<div class="exp">已自动加入错题本。</div>':"")+'</div>';
@@ -2384,8 +2446,9 @@ function finishJudge(q,ok,userAns,showFeedback){
  fb.innerHTML=html;
  var rm=fb.querySelector("#q-remove-wrong");
  if(rm)rm.onclick=function(){removeWrong(q.uid);toast("已移出错题本");rm.remove();};
- fb.querySelector("#q-next").onclick=function(){session.idx++;renderQuestion();window.scrollTo(0,0);};
+ fb.querySelector("#q-next").onclick=function(){session.idx++;saveResume();renderQuestion();window.scrollTo(0,0);};
  var sub=box.querySelector("#q-submit");if(sub)sub.disabled=true;
+ var hb=box.querySelector("#q-hint-btn");if(hb)hb.disabled=true;
  var inp=box.querySelector("#q-input");if(inp)inp.disabled=true;
 }
 function renderSessionDone(){
@@ -2418,13 +2481,19 @@ function renderPracticeSetup(){
  var typeChips=[["all","全部题型"],["fill","关键词填空"],["mcq","选择题"],["multi","多选题"],["subj","主观题"]].map(function(t){
   return '<button class="chip'+(practiceSel.type===t[0]?" on":"")+'" data-type="'+t[0]+'">'+t[1]+'</button>';}).join("");
  var count=practicePool().length;
+ var resumeNote="";
+ if(practiceSel.ch!=="all"){
+  var sv=lsGet("resume_"+practiceSel.ch,null);
+  if(typeof sv==="number"&&sv>0&&sv<practicePool().length)
+   resumeNote='<p class="note" style="margin-top:10px">上次刷到第 '+(sv+1)+' 题，点开始练习接着刷。</p>';
+ }
  document.getElementById("view-practice").innerHTML=
   '<div class="sec-title">练习</div><p class="sec-sub">选好范围，逐题作答，答完立刻看文档原话和解析。答错自动进错题本。</p>'+
   '<div class="card"><h2>题库来源</h2><div class="chips">'+srcChips+'</div>'+
   (store.auto.length?"":'<p class="note" style="margin-top:10px">还没有自动生成题库，在首页上传文档就能生成。</p>')+'</div>'+
   '<div class="card"><h2>章节</h2><div class="chips">'+chChips+'</div></div>'+
   '<div class="card"><h2>题型</h2><div class="chips">'+typeChips+'</div>'+
-  '<div class="btn-row"><button class="btn block" id="practice-start" '+(count?"":"disabled")+'>开始练习（'+count+' 题）</button></div></div>';
+  '<div class="btn-row"><button class="btn block" id="practice-start" '+(count?"":"disabled")+'>开始练习（'+count+' 题）</button></div>'+resumeNote+'</div>';
  bindChips("#view-practice [data-src]",function(v){practiceSel.src=v;renderPracticeSetup();},"data-src");
  bindChips("#view-practice [data-ch]",function(v){practiceSel.ch=(v==="all"?"all":parseInt(v,10));renderPracticeSetup();},"data-ch");
  bindChips("#view-practice [data-type]",function(v){practiceSel.type=v;renderPracticeSetup();},"data-type");
@@ -2447,8 +2516,23 @@ function startPractice(){
  var pool=practicePool();
  if(!pool.length){toast("这个范围里没有题");renderPracticeSetup();return;}
  var list=(practiceSel.ch==="all")?shuffle(pool):pool;
- startSession({list:list,containerId:"view-practice",title:"练习",
-  onDone:function(){startPractice();}});
+ var startIdx=0,resumeKey="";
+ if(practiceSel.ch!=="all"){
+  resumeKey="resume_"+practiceSel.ch;
+  var saved=lsGet(resumeKey,null);
+  if(typeof saved==="number"&&saved>=0&&saved<list.length){
+   startIdx=saved;
+   /* 存的那道已答过：往后找第一道未答的；整章都答完就从头 */
+   if(store.done[list[startIdx].uid]){
+    var found=-1;
+    for(var i=startIdx+1;i<list.length;i++){if(!store.done[list[i].uid]){found=i;break;}}
+    if(found<0){for(var j=0;j<startIdx;j++){if(!store.done[list[j].uid]){found=j;break;}}}
+    startIdx=found>=0?found:0;
+   }
+  }
+ }
+ startSession({list:list,containerId:"view-practice",title:"练习",startIdx:startIdx,resumeKey:resumeKey,
+  onDone:function(){startPractice();},onBack:function(){go("home");}});
  window.scrollTo(0,0);
 }
 /* ============ 填空自测 ============ */
@@ -2469,7 +2553,7 @@ function startTest(){
  var pool=allQuestions().filter(function(q){return q.t==="fill";});
  var list=shuffle(pool).slice(0,Math.min(testCount,pool.length));
  startSession({list:list,containerId:"view-test",title:"填空自测 · "+list.length+" 题",
-  onDone:function(){renderTestSetup();}});
+  onDone:function(){renderTestSetup();},onBack:function(){go("test");}});
  window.scrollTo(0,0);
 }
 /* ============ 错题本 ============ */
@@ -2496,7 +2580,7 @@ function renderWrong(){
   }).join("")+'</div>';
  document.getElementById("wrong-all").onclick=function(){
   startSession({list:shuffle(qs),containerId:"view-wrong",title:"错题重练",allowRemoveWrong:true,
-   onDone:function(){renderWrong();}});window.scrollTo(0,0);};
+   onDone:function(){renderWrong();},onBack:function(){go("wrong");}});window.scrollTo(0,0);};
  document.getElementById("wrong-clear").onclick=function(){
   if(this.getAttribute("data-confirm")){store.wrong=[];saveAll();renderTabbar();renderWrong();toast("错题本已清空");}
   else{this.setAttribute("data-confirm","1");this.textContent="再点一次确认清空";}};
@@ -2507,7 +2591,7 @@ function bindWrongBtns(box){
  for(var i=0;i<r.length;i++)r[i].onclick=function(){
   var q=findQ(this.getAttribute("data-retry"));if(!q)return;
   startSession({list:[q],containerId:"view-wrong",title:"错题重练",allowRemoveWrong:true,
-   onDone:function(){renderWrong();}});window.scrollTo(0,0);};
+   onDone:function(){renderWrong();},onBack:function(){go("wrong");}});window.scrollTo(0,0);};
  var s=box.querySelectorAll("[data-show]");
  for(var j=0;j<s.length;j++)s[j].onclick=function(){
   var el=box.querySelector('[id="ans-'+this.getAttribute("data-show")+'"]');
@@ -2539,7 +2623,7 @@ function renderScene(){
 }
 function startScene(){
  startSession({list:shuffle(SCENES),containerId:"scene-body",title:"",
-  onDone:function(){startScene();}});
+  onDone:function(){startScene();},onBack:function(){go("scene");}});
  window.scrollTo(0,0);
 }
 function kpImgHtml(img,cap){
