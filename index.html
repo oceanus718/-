@@ -47,9 +47,14 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 .upload-cta span{font-size:13px;opacity:.75;display:block}
 .upload-cta .up-ic{flex:none;width:40px;height:40px;border:1px solid rgba(245,239,226,.4);border-radius:50%;
   display:flex;align-items:center;justify-content:center;font-size:19px}
+.resume-cta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--red-soft);
+  border:1px solid #e3b8b1;color:var(--ink);border-radius:var(--radius);padding:16px;margin-top:14px;min-height:64px}
+.resume-cta b{font-size:16px;display:block}
+.resume-cta span{font-size:13px;opacity:.8;display:block}
+.resume-cta .go{color:var(--red);font-size:14px;flex:none}
 .ch-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 2px;border-top:1px solid var(--line);min-height:56px}
 .ch-row:first-of-type{border-top:none}
-.ch-no{font-family:var(--serif);color:var(--red);width:54px;flex:none;font-size:15px;white-space:nowrap}
+.ch-no{font-family:var(--serif);color:var(--red);width:68px;flex:none;font-size:15px;white-space:nowrap}
 .ch-main{flex:1;min-width:0}
 .ch-main b{font-size:16px;display:block}
 .bar{height:5px;background:#eee5d3;border-radius:3px;margin-top:6px;overflow:hidden}
@@ -2098,10 +2103,11 @@ var SCENES=[
 /* ============ 课程与存储（两门课的进度分开存，绝不互串） ============ */
 var curCourse="aes";
 /* ============ 版本（更新提示用：本地存的版本比当前低时，打开首页弹一次更新说明） ============ */
-var APP_VERSION="1.3.0";
+var APP_VERSION="1.3.1";
 var UPDATE_NOTES=[
- "📚 错题自动排复习：做错的题会自动排进复习计划，答对往后推、答错当天再练，首页就能看到今天要复习几道",
- "👆 答题手感更好：手机左右滑动切题，按钮更好按，电脑上按数字键或字母键就能选答案"];
+ "👆 答题改成按钮：题目下面有了「上一题 / 下一题」，点一下就切题，左右滑动不好使已经去掉了",
+ "↩ 断点续刷修好了：首页有「返回上次答题」，点章节卡片也能回到上次那道题，答过的答案都在",
+ "🐛 还修了几个小毛病：回看最后一题的按钮有了反应，「第十一章」的名字不再被截掉，更新提示只会弹一次"];
 try{var _cc=localStorage.getItem("bdk_course");if(_cc==="anc"||_cc==="aes")curCourse=_cc;}catch(e){}
 function coursePrefix(){return curCourse==="anc"?"ancientlit2":"aesthetics";}
 function lsGet(k,d){
@@ -2111,6 +2117,26 @@ function lsGet(k,d){
    if(old){var parsed=JSON.parse(old);lsSet(k,parsed);return parsed;}}
   return d;}catch(e){return d;}}
 function lsSet(k,v){try{localStorage.setItem("bdk_"+coursePrefix()+"_"+k,JSON.stringify(v));}catch(e){}}
+/* ============ 稳健小量存储（localStorage 写不进去或读不出来时，用 cookie 兜底；只给断点、版本号这类小数据用） ============ */
+function cookieGet(k){try{var m=document.cookie.match(new RegExp("(?:^|; )"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"=([^;]*)"));return m?decodeURIComponent(m[1]):null;}catch(e){return null;}}
+function cookieSet(k,v){try{document.cookie=k+"="+encodeURIComponent(v)+"; max-age=31536000; path=/";return true;}catch(e){return false;}}
+function cookieDel(k){try{document.cookie=k+"=; max-age=0; path=/";}catch(e){}}
+function kvGet(k){var v=null;try{v=localStorage.getItem(k);}catch(e){v=null;}if(v!==null&&v!==undefined)return v;return cookieGet(k);}
+function kvSet(k,v){var ok=false;try{localStorage.setItem(k,v);ok=(localStorage.getItem(k)===v);}catch(e){ok=false;}if(!ok)cookieSet(k,v);}
+function kvDel(k){try{localStorage.removeItem(k);}catch(e){}cookieDel(k);}
+/* ============ 断点续刷（按课程+章节存；localStorage 存不住时 cookie 兜底） ============ */
+function resumeKeyFor(ch){return "bdk_"+coursePrefix()+"_resume_"+ch;}
+function loadResume(ch){
+ var raw=kvGet(resumeKeyFor(ch));if(raw==null||raw==="")return null;
+ try{var o=JSON.parse(raw);if(typeof o==="number")return {idx:o,uid:"",hint:0,ch:ch,ts:0};if(o&&typeof o.idx==="number")return o;}catch(e){}
+ var n=parseInt(raw,10);if(!isNaN(n))return {idx:n,uid:"",hint:0,ch:ch,ts:0};return null;}
+function saveResumeRec(rec){try{kvSet(resumeKeyFor(rec.ch),JSON.stringify(rec));}catch(e){}}
+function clearResume(ch){kvDel(resumeKeyFor(ch));}
+function latestResume(){
+ var best=null;
+ courseChapters().forEach(function(c){var r=loadResume(c.ch);
+  if(r&&typeof r.idx==="number"&&r.idx>=0){if(!best||(r.ts||0)>(best.ts||0))best=r;}});
+ return best;}
 function loadStore(){return {
  stats:lsGet("stats",{total:0,correct:0,byCh:{}}),
  done:lsGet("done",{}),
@@ -2244,6 +2270,7 @@ function renderTabbar(){
  for(var i=0;i<btns.length;i++)btns[i].onclick=function(){go(this.getAttribute("data-tab"));};
 }
 function go(tab){
+ session=null;
  curTab=tab;
  TABS.forEach(function(t){document.getElementById("view-"+t.id).classList.toggle("on",t.id===tab);});
  renderTabbar();window.scrollTo(0,0);
@@ -2270,6 +2297,35 @@ function weakestChapter(){
  return least;}
 function kpTotal(){var n=0;courseChapters().forEach(function(c){n+=KP[c.ch].length;});return n;}
 function kpDone(){var n=0;courseChapters().forEach(function(c){KP[c.ch].forEach(function(k,i){if(store.check[c.ch+"_"+i])n++;});});return n;}
+function resumeBtnHtml(){
+ var rec=latestResume();
+ if(!rec)return "";
+ var c=CHAPTERS.filter(function(x){return x.ch===rec.ch;})[0];
+ if(!c)return "";
+ var total=chapterProgress(rec.ch).total;
+ if(rec.idx>=total)return "";
+ var list=curQuestions().filter(function(x){return x.ch===rec.ch;});
+ var q=(rec.idx>=0&&rec.idx<list.length)?list[rec.idx]:null;
+ if(rec.idx<=0&&!(q&&store.done[q.uid]))return "";
+ return '<button class="resume-cta" id="home-resume"><span class="up-ic">↩</span><span style="flex:1">'+
+  '<b>返回上次答题</b><span>'+esc(curCourseObj().name)+' · '+esc(chTitle(c))+' · 第 '+(rec.idx+1)+" / "+total+' 题</span></span><span class="go">继续 ›</span></button>';
+}
+function jumpToResume(rec){
+ practiceSel={src:"builtin",ch:rec.ch,type:"all"};go("practice");startPractice({forcedIdx:rec.idx,resumeMode:true});}
+function showResumeChoice(ch,rec){
+ var c=CHAPTERS.filter(function(x){return x.ch===ch;})[0];
+ var total=chapterProgress(ch).total;
+ var mask=document.createElement("div");mask.className="upd-mask";
+ mask.innerHTML='<div class="upd-card"><h3>继续上次还是从头开始？</h3>'+
+  '<p class="note">上次刷到'+esc(chTitle(c))+'第 '+(rec.idx+1)+" / "+total+' 题。</p>'+
+  '<div class="btn-row"><button class="btn" id="rc-go">继续上次</button>'+
+  '<button class="btn plain" id="rc-restart">从头开始</button></div></div>';
+ document.body.appendChild(mask);
+ var close=function(){mask.remove();};
+ mask.querySelector("#rc-go").onclick=function(){close();jumpToResume(rec);};
+ mask.querySelector("#rc-restart").onclick=function(){close();practiceSel={src:"builtin",ch:ch,type:"all"};go("practice");startPractice({forcedIdx:0});};
+ mask.addEventListener("click",function(e){if(e.target===mask)close();});
+}
 function renderHome(){
  var acc=store.stats.total?Math.round(store.stats.correct/store.stats.total*100):0;
  var weak=weakestChapter();
@@ -2300,6 +2356,7 @@ function renderHome(){
    '<div class="stat"><div class="num">'+(store.stats.total?acc+"<em>%</em>":"—")+'</div><div class="lab">正确率</div></div>'+
    '<div class="stat"><div class="num">'+streak()+'<em> 天</em></div><div class="lab">连续打卡</div></div>'+
   '</div>'+
+  resumeBtnHtml()+
   '<div class="card"><h2>今日计划<span class="sub">按错题和薄弱章节推荐</span></h2>'+plan+'</div>'+
   '<button class="upload-cta" id="home-upload"><span class="up-ic">↑</span><span style="flex:1">'+
    '<b>上传新文档，自动生成题库</b><span>支持 .txt / .md / .docx，只用文档里的文字出题</span></span><span>›</span></button>'+
@@ -2310,7 +2367,10 @@ function renderHome(){
   '<p class="note" style="text-align:center;margin-top:16px">背得快 v'+APP_VERSION+'</p>';
  var rows=document.querySelectorAll("#view-home .ch-row");
  for(var i=0;i<rows.length;i++)rows[i].onclick=function(){
-   practiceSel={src:"builtin",ch:parseInt(this.getAttribute("data-ch"),10),type:"all"};go("practice");startPractice();};
+   var ch=parseInt(this.getAttribute("data-ch"),10);
+   var rec=loadResume(ch);
+   if(rec&&rec.idx>0&&rec.idx<chapterProgress(ch).total){showResumeChoice(ch,rec);return;}
+   practiceSel={src:"builtin",ch:ch,type:"all"};go("practice");startPractice();};
  var cbtns=document.querySelectorAll("#view-home [data-course]");
  for(var ci=0;ci<cbtns.length;ci++)cbtns[ci].onclick=function(){switchCourse(this.getAttribute("data-course"));};
  var items=document.querySelectorAll("#view-home .plan-item");
@@ -2322,6 +2382,8 @@ function renderHome(){
    else if(act==="scene")go("scene");
    else if(act==="check"){go("mine");renderMineSub("check");}};
  document.getElementById("home-upload").onclick=function(){triggerUpload();};
+ var hb=document.getElementById("home-resume");
+ if(hb)hb.onclick=function(){var rec=latestResume();if(rec)jumpToResume(rec);};
  var ap=document.getElementById("home-auto-practice");
  if(ap)ap.onclick=function(){practiceSel={src:"auto",ch:"all",type:"all"};go("practice");startPractice();};
  var ad=document.getElementById("home-auto-del");
@@ -2334,17 +2396,35 @@ function startSession(opts){
  session={list:opts.list,idx:opts.startIdx||0,correct:0,wrongList:[],containerId:opts.containerId,
   title:opts.title||"",onDone:opts.onDone,allowRemoveWrong:!!opts.allowRemoveWrong,answered:false,
   hintLevel:0,hintFull:false,resumeKey:opts.resumeKey||"",onBack:opts.onBack||null,
-  viewIdx:opts.startIdx||0,results:{},_dir:"l",isReview:!!opts.isReview};
+  viewIdx:opts.startIdx||0,results:{},_dir:"l",isReview:!!opts.isReview,
+  _resumeCh:(opts.resumeCh==null?null:opts.resumeCh),_resumeMode:!!opts.resumeMode,
+  _resumedUid:opts.resumedUid||"",_resumeHint:opts.resumeHint||0,_justResumed:!!opts.resumeMode,_subjPending:false};
  renderQuestion();
- bindSwipe();
 }
-function saveResume(){if(session&&session.resumeKey){try{lsSet(session.resumeKey,session.idx);}catch(e){}}}
-/* ============ 答题内导航（滑动/键盘切题；已答过的题只读回看，不重复计分） ============ */
-function advanceQuestion(){if(!session)return;session.idx++;session.viewIdx=session.idx;session._dir="l";saveResume();renderQuestion();window.scrollTo(0,0);}
+function saveResume(){
+ if(!session||session._resumeCh==null)return;
+ var qi=(session.viewIdx==null?session.idx:session.viewIdx);
+ if(qi<0||qi>=session.list.length)return;
+ var q=session.list[qi];
+ saveResumeRec({idx:qi,uid:q?q.uid:"",hint:session.hintLevel||0,ch:session._resumeCh,ts:Date.now()});}
+/* ============ 答题内导航（按钮/键盘切题；已答过的题只读回看，不重复计分） ============ */
+function advanceQuestion(){if(!session)return;session.idx++;session.viewIdx=session.idx;session._dir="l";session._subjPending=false;session.hintLevel=0;session.hintFull=false;saveResume();renderQuestion();window.scrollTo(0,0);}
 function navView(d){
  if(!session)return;
- if(d>0&&session.viewIdx<session.idx){session.viewIdx++;session._dir="l";renderQuestion();window.scrollTo(0,0);}
- else if(d<0&&session.viewIdx>0){session.viewIdx--;session._dir="r";renderQuestion();window.scrollTo(0,0);}}
+ if(session._subjPending){toast("先点「会了」或「没会」再翻题");return;}
+ if(d>0&&session.viewIdx<session.idx){session.viewIdx++;session._dir="l";saveResume();renderQuestion();window.scrollTo(0,0);}
+ else if(d<0&&session.viewIdx>0){session.viewIdx--;session._dir="r";saveResume();renderQuestion();window.scrollTo(0,0);}}
+function navNext(){
+ if(!session)return;
+ if(session._subjPending){toast("先点「会了」或「没会」再去下一题");return;}
+ var box=document.getElementById(session.containerId);
+ var qi=(session.viewIdx==null?session.idx:session.viewIdx);
+ if((session.results&&session.results[qi])||session.answered){
+  if(session.viewIdx<session.idx){navView(1);return;}
+  var nb=box?box.querySelector("#q-next"):null;
+  if(nb){nb.click();return;}
+  if(tapOK())advanceQuestion();return;}
+ toast("先答完这道题再去下一题");}
 function renderAnsweredView(box,q,qi,past){
  var inWrong=store.wrong.indexOf(q.uid)>=0;
  box.innerHTML=(session.title?'<div class="sec-title">'+esc(session.title)+'</div>':"")+
@@ -2358,30 +2438,14 @@ function renderAnsweredView(box,q,qi,past){
   '<div class="btn-row">'+
   (qi>0?'<button class="btn plain" id="q-prev">‹ 上一题</button>':"")+
   (session.allowRemoveWrong&&past.ok&&inWrong?'<button class="btn ghost" id="q-remove-wrong">移出错题本</button>':"")+
-  '<button class="btn" id="q-next-view">下一题 ›</button></div></div>';
+  ((qi>=session.idx&&session.idx>=session.list.length-1)?'<button class="btn" id="q-next-view">‹ 返回</button>':'<button class="btn" id="q-next-view">下一题 ›</button>')+'</div></div>';
  var pv=box.querySelector("#q-prev");if(pv)pv.onclick=function(){if(tapOK())navView(-1);};
  var rm=box.querySelector("#q-remove-wrong");
  if(rm)rm.onclick=function(){removeWrong(q.uid);toast("已移出错题本");rm.remove();};
- box.querySelector("#q-next-view").onclick=function(){if(tapOK())navView(1);};}
-function bindSwipe(){
- var box=document.getElementById(session.containerId);if(!box||box._swipeBound)return;box._swipeBound=true;
- var sx=0,sy=0,st=0,tracking=false;
- box.addEventListener("touchstart",function(e){
-  if(e.touches.length!==1)return;
-  var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="BUTTON"||t.tagName==="A"))return;
-  tracking=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();},{passive:true});
- box.addEventListener("touchend",function(e){
-  if(!tracking)return;tracking=false;
-  if(!session)return;
-  var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
-  if(Date.now()-st>600)return;
-  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.2)return;
-  if(dx<0){
-   if(session.results&&session.results[session.viewIdx]){if(session.viewIdx<session.idx)navView(1);else{var nb=box.querySelector("#q-next");if(nb)nb.click();else if(tapOK())advanceQuestion();}}
-   else if(session.answered){var nb=box.querySelector("#q-next");if(nb)nb.click();}
-   else toast("先答完这道题再滑到下一题");
-  }else navView(-1);
- },{passive:true});}
+ box.querySelector("#q-next-view").onclick=function(){if(!tapOK())return;
+  if(qi<session.idx){navView(1);return;}
+  if(session.idx<session.list.length-1){advanceQuestion();return;}
+  saveResume();if(session.onBack)session.onBack();else go("home");};}
 /* ============ 答题提示（多点多给，最后给完整答案；看过完整答案才答的记没会） ============ */
 function hintIsFull(q,level){
  if(level>=3)return true;
@@ -2411,9 +2475,7 @@ function hintText(q,level){
   var a=String(q.a);
   return "参考答案开头是：「"+esc(a.slice(0,Math.max(12,Math.floor(a.length/3))))+"…」";}
  return "完整参考答案要点：<b>"+esc(String(q.a))+"</b>";}
-function showHint(q){
- if(session.answered)return;
- session.hintLevel=Math.min((session.hintLevel||0)+1,3);
+function applyHintUI(q){
  var box=document.getElementById(session.containerId);
  var hb=box.querySelector("#q-hint-btn"),hc=box.querySelector("#q-hint-count"),hd=box.querySelector("#q-hint");
  var lvl=session.hintLevel;
@@ -2429,9 +2491,15 @@ function showHint(q){
  if(hc)hc.textContent="提示 "+lvl+" / 3";
  if(hd)hd.innerHTML='<div class="hint-box"><b>💡 提示 '+lvl+'/3</b><div>'+hintText(q,lvl)+'</div></div>';
 }
+function showHint(q){
+ if(session.answered)return;
+ session.hintLevel=Math.min((session.hintLevel||0)+1,3);
+ applyHintUI(q);
+ saveResume();
+}
 function qTags(q){
  var h='<span class="tag">'+(TYPE_NAME[q.t]||"选择")+'</span>';
- h+='<span class="tag gray">'+esc(q.auto?"自动生成":chName(q.ch))+'</span>';
+ h+='<span class="tag gray">'+esc(chName(q.ch))+'</span>';
  if(q.auto)h+='<span class="tag amber">自动生成</span>';
  return h;
 }
@@ -2441,7 +2509,7 @@ function renderQuestion(){
  if(qi>=session.list.length){renderSessionDone();return;}
  var q=session.list[qi];
  var past=session.results[qi];
- if(!past&&qi<session.idx&&store.done[q.uid])past={ok:store.wrong.indexOf(q.uid)<0,userAns:""};
+ if(!past&&store.done[q.uid]&&(qi<session.idx||q.uid===session._resumedUid))past={ok:store.wrong.indexOf(q.uid)<0,userAns:""};
  if(past){session.answered=true;renderAnsweredView(box,q,qi,past);return;}
  session.answered=false;session.hintLevel=0;session.hintFull=false;
  var progTxt=session.isReview?("今日复习 · 还剩 "+(session.list.length-qi)+" 道"):((qi+1)+" / "+session.list.length);
@@ -2469,7 +2537,9 @@ function renderQuestion(){
  }
  box.innerHTML=(session.title?'<div class="sec-title">'+esc(session.title)+'</div>':"")+head+body+
   '<div class="hint-row"><button class="btn ghost" id="q-hint-btn">💡 提示</button><span class="hint-count" id="q-hint-count"></span></div>'+
-  '<div id="q-hint"></div><div id="q-feedback"></div></div>';
+  '<div id="q-hint"></div><div id="q-feedback"></div>'+
+  '<div class="btn-row"><button class="btn plain" id="q-nav-prev"'+(qi>0?"":" disabled")+'>‹ 上一题</button>'+
+  '<button class="btn" id="q-nav-next">下一题 ›</button></div></div>';
  box.querySelector("#q-back").onclick=function(){saveResume();if(session.onBack)session.onBack();else go("home");};
  box.querySelector("#q-hint-btn").onclick=function(){showHint(q);};
  box.querySelector("#q-fav").onclick=function(){toggleFav(q.uid);
@@ -2484,7 +2554,7 @@ function renderQuestion(){
   inp.onkeydown=function(e){if(e.key==="Enter")submit();};
  }else if(q.t==="subj"){
   box.querySelector("#q-submit").onclick=function(){
-   if(session.answered)return;if(!tapOK())return;session.answered=true;
+   if(session.answered)return;if(!tapOK())return;session.answered=true;session._subjPending=true;
    var fb=box.querySelector("#q-feedback");
    fb.innerHTML='<div class="feedback ok"><div class="verdict">参考答案（文档原话）</div>'+
     '<div class="ans"><b>'+esc(q.a)+'</b></div><div class="exp">'+esc(q.e)+'</div></div>'+
@@ -2518,6 +2588,13 @@ function renderQuestion(){
    if(!ok)this.classList.add("wrong");
    judge(q,ok,chosen);};
  }
+ var nprev=box.querySelector("#q-nav-prev");
+ if(nprev)nprev.onclick=function(){if(!this.disabled&&tapOK())navView(-1);};
+ var nnext=box.querySelector("#q-nav-next");
+ if(nnext)nnext.onclick=function(){navNext();};
+ if(session._justResumed){session._justResumed=false;
+  if(session._resumeHint>0&&session._resumedUid===q.uid&&!session.answered){
+   session.hintLevel=session._resumeHint;applyHintUI(q);}}
 }
 function judge(q,ok,userAns){
  session.answered=true;
@@ -2543,6 +2620,7 @@ function finishJudge(q,ok,userAns,showFeedback){
  }
  var last=session.idx>=session.list.length-1;
  html+='<div class="btn-row">';
+ if(session.idx>0)html+='<button class="btn plain" id="q-prev-fb">‹ 上一题</button>';
  if(session.allowRemoveWrong&&ok&&inWrong)
   html+='<button class="btn ghost" id="q-remove-wrong">移出错题本</button>';
  html+='<button class="btn" id="q-next">'+(last?"看结果":"下一题")+'</button></div>';
@@ -2550,12 +2628,17 @@ function finishJudge(q,ok,userAns,showFeedback){
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  var rm=fb.querySelector("#q-remove-wrong");
  if(rm)rm.onclick=function(){removeWrong(q.uid);toast("已移出错题本");rm.remove();};
+ var pf=fb.querySelector("#q-prev-fb");
+ if(pf)pf.onclick=function(){if(tapOK())navView(-1);};
  fb.querySelector("#q-next").onclick=function(){if(!tapOK())return;advanceQuestion();};
+ session._subjPending=false;
+ saveResume();
  var sub=box.querySelector("#q-submit");if(sub)sub.disabled=true;
  var hb=box.querySelector("#q-hint-btn");if(hb)hb.disabled=true;
  var inp=box.querySelector("#q-input");if(inp)inp.disabled=true;
 }
 function renderSessionDone(){
+ if(session&&session._resumeCh!=null)clearResume(session._resumeCh);
  var box=document.getElementById(session.containerId);
  var total=session.list.length;
  var acc=total?Math.round(session.correct/total*100):0;
@@ -2587,7 +2670,8 @@ function renderPracticeSetup(){
  var count=practicePool().length;
  var resumeNote="";
  if(practiceSel.ch!=="all"){
-  var sv=lsGet("resume_"+practiceSel.ch,null);
+  var svRec=loadResume(practiceSel.ch);
+  var sv=svRec?svRec.idx:null;
   if(typeof sv==="number"&&sv>0&&sv<practicePool().length)
    resumeNote='<p class="note" style="margin-top:10px">上次刷到第 '+(sv+1)+' 题，点开始练习接着刷。</p>';
  }
@@ -2616,26 +2700,38 @@ function practicePool(){
  if(practiceSel.type!=="all")pool=pool.filter(function(q){return q.t===practiceSel.type;});
  return pool;
 }
-function startPractice(){
+function startPractice(opts){
+ opts=opts||{};
  var pool=practicePool();
  if(!pool.length){toast("这个范围里没有题");renderPracticeSetup();return;}
  var list=(practiceSel.ch==="all")?shuffle(pool):pool;
- var startIdx=0,resumeKey="";
+ var startIdx=0,resumeKey="",resumeCh=null,resumeMode=false,resumedUid="",resumeHint=0;
  if(practiceSel.ch!=="all"){
   resumeKey="resume_"+practiceSel.ch;
-  var saved=lsGet(resumeKey,null);
-  if(typeof saved==="number"&&saved>=0&&saved<list.length){
-   startIdx=saved;
-   /* 存的那道已答过：往后找第一道未答的；整章都答完就从头 */
-   if(store.done[list[startIdx].uid]){
-    var found=-1;
-    for(var i=startIdx+1;i<list.length;i++){if(!store.done[list[i].uid]){found=i;break;}}
-    if(found<0){for(var j=0;j<startIdx;j++){if(!store.done[list[j].uid]){found=j;break;}}}
-    startIdx=found>=0?found:0;
+  resumeCh=practiceSel.ch;
+  if(typeof opts.forcedIdx==="number"){
+   startIdx=Math.max(0,Math.min(opts.forcedIdx,list.length-1));
+   resumeMode=!!opts.resumeMode;
+   var sq=list[startIdx];
+   resumedUid=resumeMode&&sq?sq.uid:"";
+   if(resumeMode){var rr=loadResume(practiceSel.ch);resumeHint=rr?rr.hint||0:0;}
+  }else{
+   var rec=loadResume(practiceSel.ch);
+   var saved=rec?rec.idx:null;
+   if(typeof saved==="number"&&saved>=0&&saved<list.length){
+    startIdx=saved;
+    /* 存的那道已答过：往后找第一道未答的；整章都答完就从头 */
+    if(store.done[list[startIdx].uid]){
+     var found=-1;
+     for(var i=startIdx+1;i<list.length;i++){if(!store.done[list[i].uid]){found=i;break;}}
+     if(found<0){for(var j=0;j<startIdx;j++){if(!store.done[list[j].uid]){found=j;break;}}}
+     startIdx=found>=0?found:0;
+    }
    }
   }
  }
  startSession({list:list,containerId:"view-practice",title:"练习",startIdx:startIdx,resumeKey:resumeKey,
+  resumeCh:resumeCh,resumeMode:resumeMode,resumedUid:resumedUid,resumeHint:resumeHint,
   onDone:function(){startPractice();},onBack:function(){go("home");}});
  window.scrollTo(0,0);
 }
@@ -3133,7 +3229,7 @@ function generateQuestions(text,sourceName){
 }
 /* ============ 更新提示（版本变化时打开首页弹一次，点掉后不再出现） ============ */
 function showUpdateModal(){
- var old=null;try{old=localStorage.getItem("bdk_app_version");}catch(e){}
+ var old=kvGet("bdk_app_version");
  if(old===APP_VERSION)return;
  var mask=document.createElement("div");mask.className="upd-mask";
  mask.innerHTML='<div class="upd-card"><h3>✨ 背得快更新了</h3>'+
@@ -3142,7 +3238,7 @@ function showUpdateModal(){
   '<p class="upd-sleep">今天也辛苦啦，早点睡，明天再继续哦 💤</p>'+
   '<div class="btn-row"><button class="btn block" id="upd-ok">知道了，开始刷题</button></div></div>';
  document.body.appendChild(mask);
- var close=function(){try{localStorage.setItem("bdk_app_version",APP_VERSION);}catch(e){}mask.remove();};
+ var close=function(){kvSet("bdk_app_version",APP_VERSION);mask.remove();};
  mask.querySelector("#upd-ok").onclick=close;
  mask.addEventListener("click",function(e){if(e.target===mask)close();});
 }
